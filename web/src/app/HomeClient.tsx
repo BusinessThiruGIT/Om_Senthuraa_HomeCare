@@ -37,10 +37,11 @@ export default function HomeClient() {
   const newest = catalog.products.filter((p) => p.newArrival).slice(0, 8);
   const featured = catalog.products.filter((p) => p.featured).slice(0, 8);
   const cats = catalog.categories.filter((x) => x.count > 0);
-  const catImg = (id: string) => {
-    const cat = catalog.categories.find((x) => x.id === id);
-    return (cat && hasImage(cat.image) ? cat.image : '') || catalog.products.find((p) => p.categoryId === id && hasImage(p.images[0]))?.images[0] || '';
-  };
+  // One pass: first product photo per category (used when a category has no photo of its own).
+  const firstPhoto = new Map<string, string>();
+  for (const p of catalog.products) if (!firstPhoto.has(p.categoryId) && hasImage(p.images[0])) firstPhoto.set(p.categoryId, p.images[0]);
+  const catById = new Map(catalog.categories.map((x) => [x.id, x]));
+  const catImg = (id: string) => { const cat = catById.get(id); return (cat && hasImage(cat.image) ? cat.image : '') || firstPhoto.get(id) || ''; };
   const heroCat = catalog.categories.find((x) => hasImage(x.image)) || cats[0];
   const heroImg = heroCat ? catImg(heroCat.id) : '';
   // Two supporting photos for the collage, taken from other categories than the arch photo.
@@ -73,7 +74,7 @@ export default function HomeClient() {
       {/* Hero – temple-arch collage */}
       <section className="relative overflow-hidden bg-[linear-gradient(160deg,var(--color-beige-100),var(--color-beige-50)_55%,var(--color-sage-100))]">
         <div className="container-x grid items-center gap-8 py-8 sm:py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
-          <div className="fade-up max-w-xl">
+          <div className="max-w-xl">
             {cats.length > 0 && <p className="eyebrow text-[11px] sm:text-xs">{cats.map((x) => x.name).join(' · ')}</p>}
             <h1 className="h-display mt-3 text-[36px] leading-[1.06] sm:mt-4 sm:text-5xl lg:text-[60px]">{c.home_hero_title?.body || s.BUSINESS_NAME || 'Om Senthuraa Homecare Products'}</h1>
             <p className="mt-4 text-[15px] leading-relaxed text-charcoal-700 sm:mt-5 sm:text-lg">{c.home_hero_subtitle?.body || s.TAGLINE || 'Browse our range and order online or through WhatsApp.'}</p>

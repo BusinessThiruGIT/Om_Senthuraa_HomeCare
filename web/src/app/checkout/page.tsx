@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { preload } from 'react-dom';
 import { api, API_URL, ApiError, newRequestId } from '@/lib/api';
 import { inr2, isEmail, isMobile, isPin } from '@/lib/format';
 import type { Address, Quote } from '@/lib/types';
@@ -18,6 +19,7 @@ type RzpResult = { razorpay_order_id: string; razorpay_payment_id: string; razor
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => { open: () => void; on: (e: string, cb: (r: { error?: { description?: string } }) => void) => void } } }
 
 const MOCK = process.env.NEXT_PUBLIC_DEV_MOCK_PAY === '1';
+const RZP_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 const SAVED = 'oms_checkout_v1';
 const blank: Address = { fullName: '', mobile: '', line1: '', line2: '', landmark: '', city: '', district: '', state: '', pin: '' };
 
@@ -25,7 +27,7 @@ function loadRazorpay(): Promise<void> {
   if (window.Razorpay) return Promise.resolve();
   return new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.src = RZP_SRC;
     s.onload = () => res(); s.onerror = () => rej(new Error('Could not load the payment window. Check your connection and try again.'));
     document.body.appendChild(s);
   });
@@ -59,6 +61,9 @@ export default function CheckoutPage() {
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, ready]);
+
+  // Fetch the payment script while the customer fills the form, so "Pay" opens without a wait.
+  useEffect(() => { if (q?.online.enabled && !MOCK) preload(RZP_SRC, { as: 'script' }); }, [q?.online.enabled]);
 
   if (!ready) return <div className="container-x py-20" />;
   if (!items.length && !busy) {

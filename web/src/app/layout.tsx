@@ -8,6 +8,8 @@ import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import StoreChrome from '@/components/StoreChrome';
 import { buildCatalog, businessName, SITE_URL } from '@/lib/catalog';
 import { imageFor } from '@/lib/images';
+import { preconnect } from 'react-dom';
+import { API_URL } from '@/lib/api';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', weight: ['500', '600', '700'] });
@@ -42,6 +44,12 @@ function orgJsonLd() {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Every page fetches live prices from the API on load: open those connections early.
+  // Apps Script answers with a redirect to script.googleusercontent.com, so warm that host too.
+  if (API_URL) {
+    preconnect(new URL(API_URL).origin, { crossOrigin: 'anonymous' });
+    if (API_URL.includes('script.google.com')) preconnect('https://script.googleusercontent.com', { crossOrigin: 'anonymous' });
+  }
   return (
     <html lang="en-IN" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="min-h-screen antialiased">

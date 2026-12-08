@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useCatalog } from '@/components/Providers';
 import ProductCard from '@/components/ProductCard';
@@ -24,7 +24,10 @@ export default function ShopClient({ categorySlug, title, description }: { categ
   useEffect(() => { setQ(params.get('q') || ''); }, [params]);
   useEffect(() => setShown(PAGE), [q, cat, min, max, inStock, sort]);
 
+  // Filtering uses deferred copies so the inputs stay responsive while the grid catches up.
+  const dq = useDeferredValue(q), dMin = useDeferredValue(min), dMax = useDeferredValue(max);
   const list = useMemo(() => {
+    const q = dq, min = dMin, max = dMax;
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const lo = Number(min) || 0, hi = Number(max) || Infinity;
     const r = catalog.products.filter((p) => {
@@ -41,7 +44,7 @@ export default function ShopClient({ categorySlug, title, description }: { categ
       newest: (a, b) => b.createdAt.localeCompare(a.createdAt), name: (a, b) => a.name.localeCompare(b.name)
     };
     return r.sort(by[sort]);
-  }, [catalog.products, q, cat, min, max, inStock, sort]);
+  }, [catalog.products, dq, cat, dMin, dMax, inStock, sort]);
 
   const activeCat = catalog.categories.find((c) => c.slug === cat);
   const cats = catalog.categories.filter((c) => c.count > 0);

@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
+import { memo } from 'react';
 import { productPath } from '@/lib/catalog';
 import { inr } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import ProductImage from './ProductImage';
-import { useCart, useToast } from './Providers';
+import { useCartActions, useToast } from './Providers';
 import WhatsAppOrder from './WhatsAppOrder';
 import { IconCart } from './Icons';
 
@@ -31,8 +32,8 @@ export function PriceBlock({ p, large = false }: { p: Pick<Product, 'price' | 'm
 }
 
 /** Product card (UI upgrade v1): whole 4:5 poster, gold eyebrow, serif name, price with saving, Add + WhatsApp. */
-export default function ProductCard({ p, priority = false }: { p: Product; priority?: boolean }) {
-  const { add } = useCart();
+function ProductCard({ p, priority = false }: { p: Product; priority?: boolean }) {
+  const { add } = useCartActions();
   const toast = useToast();
   const href = productPath(p);
   const out = p.stock === 'out';
@@ -71,3 +72,6 @@ export default function ProductCard({ p, priority = false }: { p: Product; prior
     </article>
   );
 }
+
+// Grids re-render on every filter keystroke; cards only need to update when their product changes.
+export default memo(ProductCard);

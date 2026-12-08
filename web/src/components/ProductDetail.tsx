@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { Product } from '@/lib/types';
-import { useCart, useCatalog, useToast } from './Providers';
+import { useCartActions, useCatalog, useToast } from './Providers';
 import ProductImage from './ProductImage';
 import ProductCard, { PriceBlock, StockBadge } from './ProductCard';
 import Qty from './Qty';
@@ -14,7 +14,7 @@ import { IconArrow, IconBox, IconCart, IconCheck, IconShield, IconTruck } from '
 export default function ProductDetail({ initial, slug }: { initial?: Product; slug: string }) {
   const { catalog, live } = useCatalog();
   const p = catalog.products.find((x) => x.slug === slug) || (live ? undefined : initial);
-  const { add } = useCart();
+  const { add } = useCartActions();
   const toast = useToast();
   const router = useRouter();
   const [img, setImg] = useState(0);

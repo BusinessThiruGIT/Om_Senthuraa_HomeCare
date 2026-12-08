@@ -5,33 +5,50 @@ import { buildCatalog } from '@/lib/catalog';
 import type { CartItem, Catalog, Product } from '@/lib/types';
 
 /* ------------------------------ catalogue ------------------------------ */
-const CatalogCtx = createContext<{ catalog: Catalog; live: boolean }>({ catalog: buildCatalog, live: false });
+type CatalogState = { catalog: Catalog; live: boolean; byId: Map<string, Product> };
+const index = (c: Catalog) => new Map(c.products.map((p) => [p.id, p]));
+const buildState: CatalogState = { catalog: buildCatalog, live: false, byId: index(buildCatalog) };
+const CatalogCtx = createContext<CatalogState>(buildState);
+// Last live catalogue, versioned and short-lived (matches the API's 10-minute cache),
+// so a full page load shows current prices at once instead of jumping after the fetch.
+const CACHE_KEY = 'oms_catalog_v1';
+const CACHE_MS = 10 * 60 * 1000;
 
 /** Starts with the build-time catalogue (instant, SEO) and refreshes from the API for current prices/stock. */
 function CatalogProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState({ catalog: buildCatalog, live: false });
+  const [state, setState] = useState(buildState);
   useEffect(() => {
     let alive = true;
-    api<Catalog>('catalog.get').then((c) => { if (alive) setState({ catalog: c, live: true }); }).catch(() => { /* keep build data */ });
+    try {
+      const hit = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null') as { at: number; c: Catalog } | null;
+      if (hit && Date.now() - hit.at < CACHE_MS && hit.c?.products) setState({ catalog: hit.c, live: true, byId: index(hit.c) });
+    } catch { /* private mode or bad data: ignore */ }
+    api<Catalog>('catalog.get').then((c) => {
+      if (!alive) return;
+      setState({ catalog: c, live: true, byId: index(c) });
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), c })); } catch { /* quota */ }
+    }).catch(() => { /* keep build or cached data */ });
     return () => { alive = false; };
   }, []);
   return <CatalogCtx.Provider value={state}>{children}</CatalogCtx.Provider>;
 }
 export const useCatalog = () => useContext(CatalogCtx);
 export function useProduct(id: string): Product | undefined {
-  const { catalog } = useCatalog();
-  return catalog.products.find((p) => p.id === id);
+  return useContext(CatalogCtx).byId.get(id);
 }
 
 /* -------------------------------- cart --------------------------------- */
-interface CartApi {
-  items: CartItem[]; count: number; ready: boolean;
+// State and actions live in separate contexts: components that only add to the cart
+// (every product card) keep stable props and do not re-render when the cart changes.
+interface CartActions {
   add: (productId: string, qty?: number) => void;
   setQty: (productId: string, qty: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
 }
-const CartCtx = createContext<CartApi | null>(null);
+interface CartState { items: CartItem[]; count: number; ready: boolean }
+const CartStateCtx = createContext<CartState | null>(null);
+const CartActionsCtx = createContext<CartActions | null>(null);
 const KEY = 'oms_cart_v1';
 
 function CartProvider({ children }: { children: React.ReactNode }) {
@@ -45,17 +62,26 @@ function CartProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
   useEffect(() => { if (ready) { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* ignore */ } } }, [items, ready]);
-  const add = useCallback((productId: string, qty = 1) => setItems((cur) => {
-    const ex = cur.find((i) => i.productId === productId);
-    return ex ? cur.map((i) => (i.productId === productId ? { ...i, quantity: Math.min(999, i.quantity + qty) } : i)) : [...cur, { productId, quantity: qty }];
+  const actions = useMemo<CartActions>(() => ({
+    add: (productId, qty = 1) => setItems((cur) => {
+      const ex = cur.find((i) => i.productId === productId);
+      return ex ? cur.map((i) => (i.productId === productId ? { ...i, quantity: Math.min(999, i.quantity + qty) } : i)) : [...cur, { productId, quantity: qty }];
+    }),
+    setQty: (productId, qty) => setItems((cur) => cur.map((i) => (i.productId === productId ? { ...i, quantity: Math.max(1, Math.min(999, qty)) } : i))),
+    remove: (productId) => setItems((cur) => cur.filter((i) => i.productId !== productId)),
+    clear: () => setItems([])
   }), []);
-  const setQty = useCallback((productId: string, qty: number) => setItems((cur) => cur.map((i) => (i.productId === productId ? { ...i, quantity: Math.max(1, Math.min(999, qty)) } : i))), []);
-  const remove = useCallback((productId: string) => setItems((cur) => cur.filter((i) => i.productId !== productId)), []);
-  const clear = useCallback(() => setItems([]), []);
-  const value = useMemo(() => ({ items, count: items.reduce((a, i) => a + i.quantity, 0), ready, add, setQty, remove, clear }), [items, ready, add, setQty, remove, clear]);
-  return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
+  const state = useMemo(() => ({ items, count: items.reduce((a, i) => a + i.quantity, 0), ready }), [items, ready]);
+  return <CartActionsCtx.Provider value={actions}><CartStateCtx.Provider value={state}>{children}</CartStateCtx.Provider></CartActionsCtx.Provider>;
 }
-export function useCart() { const c = useContext(CartCtx); if (!c) throw new Error('useCart outside provider'); return c; }
+/** Add / change / remove only. Does not re-render when the cart contents change. */
+export function useCartActions() { const c = useContext(CartActionsCtx); if (!c) throw new Error('useCartActions outside provider'); return c; }
+/** Cart contents plus actions (re-renders on every cart change). */
+export function useCart() {
+  const s = useContext(CartStateCtx); const a = useContext(CartActionsCtx);
+  if (!s || !a) throw new Error('useCart outside provider');
+  return { ...s, ...a };
+}
 
 /* -------------------------------- toast -------------------------------- */
 type Toast = { id: number; text: string; tone: 'ok' | 'error' };
