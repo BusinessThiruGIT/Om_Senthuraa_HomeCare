@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Brand palette: forest green, white, soft beige, sage, charcoal */
+/* Brand palette (UI upgrade v1, warm traditional): forest green, turmeric gold, beige, sage; kumkum red only for offers */
 @theme {
   --color-forest-950: #0f281d;
   --color-forest-900: #163a2a;
@@ -22,7 +22,15 @@
   --color-charcoal-900: #2b2b2b;
   --color-charcoal-700: #4a4a48;
   --color-charcoal-500: #77766f;
-  --color-gold-500: #b8893b;
+  --color-gold-50: #fcf6e7;
+  --color-gold-100: #f7ebcb;
+  --color-gold-500: #c9962b;
+  --color-gold-600: #b07d1e;
+  --color-gold-700: #8a6420;
+  --color-kumkum-50: #f8e4e1;
+  --color-kumkum-600: #9e2b25;
+  --color-wa-500: #1e9e55;
+  --color-wa-600: #188346;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
   --shadow-soft: 0 1px 2px rgb(31 77 58 / 0.04), 0 8px 24px -12px rgb(31 77 58 / 0.18);
@@ -39,19 +47,32 @@ body { background: var(--color-beige-50); color: var(--color-charcoal-900); font
 
 @layer components {
   .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .btn, .btn-primary, .btn-outline, .btn-whatsapp, .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn, .btn-primary, .btn-outline, .btn-whatsapp, .btn-ghost, .btn-gold, .btn-wa-outline { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-primary { @apply bg-forest-800 text-white hover:bg-forest-700 active:bg-forest-900; }
-  .btn-outline { @apply border border-forest-800/25 bg-white text-forest-800 hover:border-forest-800 hover:bg-sage-100; }
-  .btn-whatsapp { @apply bg-[#1f9d55] text-white hover:bg-[#188346]; }
+  .btn-outline { @apply border-[1.5px] border-forest-800 bg-white text-forest-800 hover:bg-sage-100; }
+  .btn-whatsapp { @apply bg-wa-500 text-white hover:bg-wa-600; }
+  .btn-gold { @apply bg-gold-500 text-forest-950 hover:bg-gold-600 hover:text-white; }
+  .btn-wa-outline { @apply border-[1.5px] border-wa-500 bg-white text-wa-600 hover:bg-wa-500/5; }
   .btn-ghost { @apply text-forest-800 hover:bg-sage-100; }
   .card { @apply rounded-2xl bg-white shadow-soft ring-1 ring-forest-900/5; }
   .input { @apply w-full rounded-xl border border-sage-300 bg-white px-3.5 py-2.5 text-[15px] text-charcoal-900 placeholder:text-charcoal-500/70 focus:border-forest-700 focus:outline-none focus:ring-2 focus:ring-forest-700/20; }
   .label { @apply mb-1.5 block text-sm font-medium text-charcoal-700; }
   .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-sage-600; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.16em] text-gold-600; }
+  .chip-off { @apply bg-kumkum-600 text-white; }
+  .chip-new { @apply bg-white text-forest-800 ring-1 ring-beige-300; }
+  .chip-soon { @apply bg-gold-100 text-gold-700; }
+  .section-y { @apply mt-16 sm:mt-24; }
+  .icon-tile { @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-forest-800 ring-1 ring-beige-200; }
   .h-display { @apply font-display font-semibold tracking-tight text-forest-900; }
   .prose-plain p { @apply mb-4 leading-relaxed text-charcoal-700; }
 }
+
+/* Kolam-dot divider: four turmeric dots around a diamond, with hairlines either side */
+.kolam { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.kolam::before, .kolam::after { content: ''; height: 1px; width: min(120px, 25vw); background: var(--color-beige-300); }
+.kolam > span { width: 64px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16'%3E%3Cg fill='%23C9962B'%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3Ccircle cx='20' cy='8' r='2'/%3E%3Ccircle cx='44' cy='8' r='2'/%3E%3Ccircle cx='56' cy='8' r='2'/%3E%3C/g%3E%3Cpath d='M32 2l6 6-6 6-6-6z' fill='none' stroke='%23C9962B' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center; }
+.kolam-band { height: 6px; background: repeating-linear-gradient(90deg, var(--color-gold-500) 0 18px, transparent 18px 30px); opacity: .7; }
 
 .fade-up { animation: fadeUp 0.5s ease-out both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

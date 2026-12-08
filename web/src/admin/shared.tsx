@@ -45,7 +45,7 @@ export const money = (n: number | string | null | undefined) => (n === '' || n =
 export const when = (s: string) => (s ? dateLabel(s) : '—');
 
 export function H1({ children, actions }: { children: React.ReactNode; actions?: React.ReactNode }) {
-  return <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 className="font-display text-2xl font-semibold text-forest-900">{children}</h1><div className="flex flex-wrap gap-2">{actions}</div></div>;
+  return <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 className="font-display text-[26px] font-semibold text-forest-900 sm:text-[28px]">{children}</h1><div className="flex flex-wrap gap-2">{actions}</div></div>;
 }
 
 export function ErrorBox({ text }: { text: string }) { return text ? <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{text}</p> : null; }
@@ -84,11 +84,11 @@ export function Pager({ page, total, pageSize, onPage }: { page: number; total: 
   );
 }
 
-export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, wide, xl }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean; xl?: boolean }) {
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`w-full ${wide ? 'max-w-4xl' : 'max-w-xl'} rounded-2xl bg-white p-5 shadow-lift sm:p-6`}>
+    <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-forest-950/45 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`w-full ${xl ? 'max-w-6xl bg-beige-100' : wide ? 'max-w-4xl bg-white' : 'max-w-xl bg-white'} rounded-[20px] p-5 shadow-lift sm:p-7`}>
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-xl font-semibold text-forest-900">{title}</h2><button onClick={onClose} className="rounded-full px-3 py-1 text-xl text-charcoal-500 hover:bg-sage-100" aria-label="Close">×</button></div>
         {children}
       </div>

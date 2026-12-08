@@ -10,8 +10,8 @@ import { IconWhatsApp } from './Icons';
  * pre-filled message with the official number. This is an ENQUIRY, not a confirmed order.
  * Hidden entirely until the owner configures the WhatsApp number.
  */
-export default function WhatsAppOrder({ items, label = 'Order on WhatsApp', className = 'btn-whatsapp', request = '', compact = false }:
-  { items: CartItem[]; label?: string; className?: string; request?: string; compact?: boolean }) {
+export default function WhatsAppOrder({ items, label = 'Order on WhatsApp', className = 'btn-whatsapp', request = '', compact = false, iconOnly = false }:
+  { items: CartItem[]; label?: string; className?: string; request?: string; compact?: boolean; iconOnly?: boolean }) {
   const { catalog } = useCatalog();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -32,7 +32,7 @@ export default function WhatsAppOrder({ items, label = 'Order on WhatsApp', clas
   return (
     <button type="button" onClick={go} disabled={busy} className={className} aria-label={label + ' (opens WhatsApp)'}>
       <IconWhatsApp className={compact ? 'h-4 w-4' : 'h-5 w-5'} />
-      {busy ? 'Opening…' : label}
+      {iconOnly ? <span className="sr-only">{label}</span> : busy ? 'Opening…' : label}
     </button>
   );
 }

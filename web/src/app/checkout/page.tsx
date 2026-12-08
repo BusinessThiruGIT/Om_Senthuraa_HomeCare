@@ -8,7 +8,8 @@ import type { Address, Quote } from '@/lib/types';
 import { useCart, useCatalog, useToast } from '@/components/Providers';
 import Summary from '@/components/Summary';
 import WhatsAppOrder from '@/components/WhatsAppOrder';
-import { IconShield } from '@/components/Icons';
+import ProductImage from '@/components/ProductImage';
+import { IconCart, IconCheck, IconShield } from '@/components/Icons';
 
 type CreateRes = { orderId: string; accessKey: string; total: number; expiresAt: string;
   razorpay: { keyId: string; orderId: string; amount: number; currency: string; name: string; description: string; prefill: Record<string, string> } };
@@ -140,81 +141,142 @@ export default function CheckoutPage() {
   );
 
   const online = q?.online.enabled;
+  const count = items.reduce((a, i) => a + i.quantity, 0);
+  const imgOf = (id: string) => catalog.products.find((p) => p.id === id)?.images[0];
+  const stepper = (
+    <ol className="flex items-center gap-2 text-[13px] font-semibold" aria-label="Checkout steps">
+      {['Cart', 'Details', 'Payment'].map((t, i) => (
+        <li key={t} className="flex items-center gap-2">
+          {i > 0 && <span className="h-px w-5 bg-beige-300 sm:w-8" aria-hidden />}
+          <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${i === 0 ? 'bg-forest-800 text-white' : i === 1 ? 'bg-gold-500 text-forest-950' : 'bg-white text-charcoal-500 ring-1 ring-beige-300'}`}>{i === 0 ? <IconCheck className="h-3.5 w-3.5" /> : i + 1}</span>
+          {i === 0 ? <Link href="/cart/" className="text-forest-800 hover:underline">{t}</Link> : <span className={i === 1 ? 'text-forest-900' : 'text-charcoal-500'} aria-current={i === 1 ? 'step' : undefined}>{t}</span>}
+        </li>
+      ))}
+    </ol>
+  );
+  const heading = (n: number, t: string) => (
+    <h2 className="flex items-center gap-3 font-display text-xl font-semibold text-forest-900"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-sage-100 font-sans text-sm font-bold text-forest-800">{n}</span>{t}</h2>
+  );
+  const lineList = q && (
+    <ul className="space-y-1">
+      {q.lines.map((l) => (
+        <li key={l.productId} className="flex items-center gap-3.5 py-2">
+          <div className="relative shrink-0">
+            <div className="aspect-[4/5] w-14 overflow-hidden rounded-[10px] bg-beige-100"><ProductImage refStr={l.image || imgOf(l.productId)} alt="" sizes="56px" /></div>
+            <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-forest-800 px-1 text-[11px] font-bold text-white">{l.quantity}</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className={`truncate text-[15px] font-semibold ${l.ok ? 'text-forest-900' : 'text-red-700'}`}>{l.name}</p>
+            {(l.packageSize || !l.ok) && <p className={`text-[13px] ${l.ok ? 'text-charcoal-500' : 'text-red-700'}`}>{l.ok ? l.packageSize : l.issue}</p>}
+          </div>
+          <span className="font-semibold text-forest-900">{inr2(l.lineSubtotal)}</span>
+        </li>
+      ))}
+    </ul>
+  );
   return (
-    <div className="container-x py-8 sm:py-12">
-      <h1 className="h-display text-3xl sm:text-4xl">Checkout</h1>
-      {banner && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-red-800">{banner}</p>}
-      {q && !online && (
-        <div className="mt-4 rounded-2xl bg-beige-100 p-4 text-charcoal-700">
-          <p className="font-semibold text-forest-900">Online payment is not available yet.</p>
-          <p className="mt-1 text-sm">Send your cart on WhatsApp. This is an enquiry: we will confirm stock, the delivery charge and the final total before your order is placed.</p>
-          <div className="mt-3"><WhatsAppOrder items={items} label="Send order enquiry on WhatsApp" className="btn-whatsapp" /></div>
+    <div className="bg-beige-100/60">
+      <div className="container-x pb-36 pt-7 sm:pt-9 lg:pb-20">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="h-display text-[30px] sm:text-[40px]">Checkout</h1>
+          <div className="hidden sm:block">{stepper}</div>
+        </div>
+        {banner && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-red-800">{banner}</p>}
+        {q && !online && (
+          <div className="mt-4 rounded-[18px] bg-white p-5 text-charcoal-700 ring-1 ring-beige-200">
+            <p className="font-semibold text-forest-900">Online payment is not available yet.</p>
+            <p className="mt-1 text-sm">Send your cart on WhatsApp. This is an enquiry: we will confirm stock, the delivery charge and the final total before your order is placed.</p>
+            <div className="mt-3"><WhatsAppOrder items={items} label="Send order enquiry on WhatsApp" className="btn-whatsapp" /></div>
+          </div>
+        )}
+
+        {/* Mobile: collapsible order summary */}
+        {q && (
+          <details className="card mt-5 lg:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold text-forest-900">
+              <span className="flex items-center gap-2"><IconCart className="h-[18px] w-[18px]" /> Order summary · {count} item{count === 1 ? '' : 's'}</span><span>{inr2(q.total)}</span>
+            </summary>
+            <div className="border-t border-beige-200 px-4 pb-4 pt-2">{lineList}</div>
+          </details>
+        )}
+
+        <form id="checkout-form" onSubmit={pay} noValidate className="mt-5 grid gap-6 lg:mt-7 lg:grid-cols-[1fr_440px] lg:gap-10">
+          <div className="space-y-5 sm:space-y-6">
+            <fieldset className="card p-5 sm:p-7" disabled={busy}>
+              <legend className="sr-only">Contact details</legend>
+              {heading(1, 'Contact details')}
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {field('fullName', 'Full name', { autoComplete: 'name' }, 'sm:col-span-2')}
+                {field('mobile', 'Mobile number', { inputMode: 'tel', autoComplete: 'tel-national', placeholder: '10-digit mobile' })}
+                <div>
+                  <label htmlFor="f-email" className="label">Email (for order updates)</label>
+                  <input id="f-email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-invalid={!!errors.email} />
+                  {errors.email && <p className="mt-1 text-sm text-red-700">{errors.email}</p>}
+                </div>
+              </div>
+            </fieldset>
+            <fieldset className="card p-5 sm:p-7" disabled={busy}>
+              <legend className="sr-only">Delivery address</legend>
+              {heading(2, 'Delivery address')}
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {field('line1', 'House / flat / building', { autoComplete: 'address-line1' }, 'sm:col-span-2')}
+                {field('line2', 'Street / area', { autoComplete: 'address-line2' }, 'sm:col-span-2')}
+                {field('landmark', 'Landmark', { required: false })}
+                {field('city', 'City / town', { autoComplete: 'address-level2' })}
+                {field('district', 'District')}
+                <div>
+                  <label htmlFor="f-state" className="label">State<span className="text-red-700"> *</span></label>
+                  <select id="f-state" className="input" value={addr.state} onChange={set('state')} aria-invalid={!!errors.state} required>
+                    <option value="">Choose state</option>
+                    {catalog.states.map((s) => <option key={s}>{s}</option>)}
+                  </select>
+                  {errors.state && <p className="mt-1 text-sm text-red-700">{errors.state}</p>}
+                </div>
+                {field('pin', 'PIN code', { inputMode: 'numeric', maxLength: 6, autoComplete: 'postal-code' })}
+              </div>
+              <div className="mt-4">
+                <label htmlFor="f-notes" className="label">Order notes (optional)</label>
+                <textarea id="f-notes" className="input min-h-20" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
+              </div>
+            </fieldset>
+            {online && (
+              <div className="card p-5 sm:p-7">
+                {heading(3, 'Payment')}
+                <p className="mt-3 flex items-start gap-3 rounded-[14px] bg-sage-100 p-4 text-sm text-forest-800"><IconShield className="h-5 w-5 shrink-0" />You will pay securely in the Razorpay window: UPI, cards, net banking or wallets.{MOCK ? ' (LOCAL TEST MODE)' : ''}</p>
+              </div>
+            )}
+          </div>
+
+          <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
+            {q ? (<>
+              <div className="card hidden px-6 py-4 lg:block">{lineList}</div>
+              <Summary q={q}>
+                <div className="mt-4 flex gap-2">
+                  <label htmlFor="f-coupon" className="sr-only">Coupon code</label>
+                  <input id="f-coupon" className="input flex-1 uppercase" placeholder="Coupon code" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} />
+                  <button type="button" className="btn-outline px-4" onClick={() => setAppliedCoupon(coupon.trim())} disabled={busy}>Apply</button>
+                </div>
+                {appliedCoupon && q.coupon.message && <p className={`mt-2 text-sm ${q.coupon.applied ? 'text-forest-700' : 'text-red-700'}`}>{q.coupon.message}</p>}
+                {q.issues.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-red-700">{q.issues.map((i) => <li key={i}>{i}</li>)}</ul>}
+                {online && (
+                  <div className="hidden lg:block">
+                    <button type="submit" className="btn-primary mt-5 w-full py-4 text-base" disabled={busy || !q.ok}><IconShield className="h-[18px] w-[18px]" />{busy ? 'Processing…' : `Pay ${inr2(q.total)} securely`}</button>
+                    <p className="mt-3 text-center text-xs leading-relaxed text-charcoal-500">By placing this order you agree to our <Link href="/policies/terms/" className="underline">Terms</Link>, <Link href="/policies/shipping/" className="underline">Shipping</Link> and <Link href="/policies/returns/" className="underline">Return</Link> policies.</p>
+                  </div>
+                )}
+              </Summary>
+            </>) : <div className="card h-72 animate-pulse" />}
+          </aside>
+        </form>
+      </div>
+
+      {/* Mobile sticky pay bar */}
+      {q && online && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-beige-200 bg-white/95 px-4 py-3 shadow-[0_-6px_20px_rgba(20,53,40,0.08)] backdrop-blur lg:hidden">
+          <div className="flex items-center justify-between text-[13px]"><span className="text-charcoal-500">Total incl. delivery</span><b className="text-[17px] text-forest-900">{inr2(q.total)}</b></div>
+          <button type="submit" form="checkout-form" className="btn-primary mt-2.5 w-full py-3.5" disabled={busy || !q.ok}><IconShield className="h-[18px] w-[18px]" />{busy ? 'Processing…' : 'Pay securely'}</button>
         </div>
       )}
-      <form onSubmit={pay} noValidate className="mt-6 grid gap-8 lg:grid-cols-[1fr_400px]">
-        <div className="space-y-8">
-          <fieldset className="card p-5 sm:p-6" disabled={busy}>
-            <legend className="sr-only">Contact details</legend>
-            <h2 className="font-display text-xl font-semibold text-forest-900">Contact details</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {field('fullName', 'Full name', { autoComplete: 'name' }, 'sm:col-span-2')}
-              {field('mobile', 'Mobile number', { inputMode: 'tel', autoComplete: 'tel-national', placeholder: '10-digit mobile' })}
-              <div>
-                <label htmlFor="f-email" className="label">Email (for order updates)</label>
-                <input id="f-email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-invalid={!!errors.email} />
-                {errors.email && <p className="mt-1 text-sm text-red-700">{errors.email}</p>}
-              </div>
-            </div>
-          </fieldset>
-          <fieldset className="card p-5 sm:p-6" disabled={busy}>
-            <legend className="sr-only">Delivery address</legend>
-            <h2 className="font-display text-xl font-semibold text-forest-900">Delivery address</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {field('line1', 'House / flat / building', { autoComplete: 'address-line1' }, 'sm:col-span-2')}
-              {field('line2', 'Street / area', { autoComplete: 'address-line2' }, 'sm:col-span-2')}
-              {field('landmark', 'Landmark', { required: false })}
-              {field('city', 'City / town', { autoComplete: 'address-level2' })}
-              {field('district', 'District')}
-              <div>
-                <label htmlFor="f-state" className="label">State<span className="text-red-700"> *</span></label>
-                <select id="f-state" className="input" value={addr.state} onChange={set('state')} aria-invalid={!!errors.state} required>
-                  <option value="">Choose state</option>
-                  {catalog.states.map((s) => <option key={s}>{s}</option>)}
-                </select>
-                {errors.state && <p className="mt-1 text-sm text-red-700">{errors.state}</p>}
-              </div>
-              {field('pin', 'PIN code', { inputMode: 'numeric', maxLength: 6, autoComplete: 'postal-code' })}
-            </div>
-            <div className="mt-4">
-              <label htmlFor="f-notes" className="label">Order notes (optional)</label>
-              <textarea id="f-notes" className="input min-h-20" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
-            </div>
-          </fieldset>
-        </div>
-
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          {q ? (
-            <Summary q={q}>
-              <ul className="mt-4 space-y-1.5 border-t border-sage-200 pt-4 text-sm text-charcoal-700">
-                {q.lines.map((l) => <li key={l.productId} className="flex justify-between gap-3"><span className={l.ok ? '' : 'text-red-700'}>{l.name} × {l.quantity}{!l.ok && ` – ${l.issue}`}</span><span>{inr2(l.lineSubtotal)}</span></li>)}
-              </ul>
-              <div className="mt-4 flex gap-2">
-                <label htmlFor="f-coupon" className="sr-only">Coupon code</label>
-                <input id="f-coupon" className="input flex-1 uppercase" placeholder="Coupon code" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} />
-                <button type="button" className="btn-outline px-4" onClick={() => setAppliedCoupon(coupon.trim())} disabled={busy}>Apply</button>
-              </div>
-              {appliedCoupon && q.coupon.message && <p className={`mt-2 text-sm ${q.coupon.applied ? 'text-forest-700' : 'text-red-700'}`}>{q.coupon.message}</p>}
-              {q.issues.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-red-700">{q.issues.map((i) => <li key={i}>{i}</li>)}</ul>}
-              {online && (
-                <>
-                  <button type="submit" className="btn-primary mt-5 w-full py-3.5 text-base" disabled={busy || !q.ok}>{busy ? 'Processing…' : `Pay ${inr2(q.total)} securely`}</button>
-                  <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-charcoal-500"><IconShield className="h-4 w-4" /> Payments by Razorpay: UPI, cards, net banking, wallets{MOCK ? ' (LOCAL TEST MODE)' : ''}</p>
-                </>
-              )}
-            </Summary>
-          ) : <div className="card h-72 animate-pulse" />}
-        </aside>
-      </form>
     </div>
   );
 }
