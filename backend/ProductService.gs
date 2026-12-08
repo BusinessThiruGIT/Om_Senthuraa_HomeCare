@@ -86,8 +86,20 @@ function publicProduct_(p, cat, reserved, sold) {
     packageSize: p.Package_Size, unit: p.Unit, mrp: p.MRP, price: p.Selling_Price, discountPct: discountPct_(p.MRP, p.Selling_Price),
     gstRate: p.GST_Rate, images: productImages_(p), stock: stockState_(p, avail), available: Math.min(avail, 99),
     featured: p.Featured, newArrival: p.New_Arrival, shipsNationwide: p.Ships_Nationwide,
-    sold: sold[p.Product_ID] || 0, sortOrder: p.Sort_Order, createdAt: p.Created_At, updatedAt: p.Updated_At
+    sold: sold[p.Product_ID] || 0, sortOrder: p.Sort_Order, createdAt: p.Created_At, updatedAt: p.Updated_At, comingSoon: false
   };
+}
+
+/** Draft product shown as "Price coming soon": real name and photo only, never orderable (cart/order still require Active). */
+function isComingSoon_(p, cats) {
+  return settingBool_('SHOW_COMING_SOON') && p.Product_Status === 'Draft' && !!cats[p.Category_ID] && !!p.Product_Name && productImages_(p).length > 0;
+}
+
+function comingSoonProduct_(p, cat) {
+  var out = publicProduct_(p, cat, {}, {});
+  out.mrp = 0; out.price = 0; out.discountPct = 0; out.stock = 'out'; out.available = 0; out.sold = 0;
+  out.featured = false; out.comingSoon = true;
+  return out;
 }
 
 /** Live price/stock for products on screen (the static pages may be a few minutes old). */
@@ -326,7 +338,7 @@ function buildImageList_() {
   var cats = {};
   readAll_('Categories').forEach(function (c) { if (c.Status === 'Active') { cats[c.Category_ID] = true; if (c.Category_Image) refs[c.Category_Image] = true; } });
   readAll_('Products').forEach(function (p) {
-    if (p.Product_Status === 'Active' && cats[p.Category_ID]) productImages_(p).forEach(function (r) { refs[r] = true; });
+    if ((p.Product_Status === 'Active' && cats[p.Category_ID]) || isComingSoon_(p, cats)) productImages_(p).forEach(function (r) { refs[r] = true; });
   });
   var logo = setting_('LOGO_URL');
   if (logo) refs[logo] = true;

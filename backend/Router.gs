@@ -72,6 +72,7 @@ var ROUTES = {
   'settings.save':      { fn: function (c, d) { return settingsSave_(c, d); }, perm: 'settings', mutating: true },
   'content.list':       { fn: function (c, d) { return contentAdminList_(); }, perm: 'content' },
   'content.save':       { fn: function (c, d) { return contentSave_(c, d); }, perm: 'content', mutating: true },
+  'content.loadDrafts': { fn: function (c, d) { return contentLoadDrafts_(c); }, perm: 'content', mutating: true },
   'site.publish':       { fn: function (c, d) { return sitePublish_(c, true); }, perm: 'catalog', mutating: true },
   'users.list':         { fn: function (c, d) { return usersList_(); }, perm: 'users' },
   'users.save':         { fn: function (c, d) { return usersSave_(c, d); }, perm: 'users', mutating: true },

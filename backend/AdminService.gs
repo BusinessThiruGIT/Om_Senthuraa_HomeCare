@@ -166,9 +166,11 @@ function publicCatalog_() {
     catList.push({ id: c.Category_ID, name: c.Category_Name, slug: c.Slug, description: c.Description, image: c.Category_Image, order: c.Display_Order });
   });
   var reserved = reservedMap_(), sold = unitsSoldMap_();
-  var products = readAll_('Products').filter(function (p) {
-    return p.Product_Status === 'Active' && cats[p.Category_ID] && !productMissing_(p);
-  }).map(function (p) { return publicProduct_(p, cats[p.Category_ID], reserved, sold); });
+  var products = [];
+  readAll_('Products').forEach(function (p) {
+    if (p.Product_Status === 'Active' && cats[p.Category_ID] && !productMissing_(p)) products.push(publicProduct_(p, cats[p.Category_ID], reserved, sold));
+    else if (isComingSoon_(p, cats)) products.push(comingSoonProduct_(p, cats[p.Category_ID]));
+  });
   products.sort(function (a, b) { return (a.sortOrder - b.sortOrder) || a.name.localeCompare(b.name); });
   var counts = {};
   products.forEach(function (p) { counts[p.categoryId] = (counts[p.categoryId] || 0) + 1; });

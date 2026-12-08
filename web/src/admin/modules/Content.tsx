@@ -15,11 +15,13 @@ export default function Content() {
   const list = useLoad(() => call<Block[]>('content.list'), []);
   const [edit, setEdit] = useState<Block | null>(null);
   const { busy, run } = useAction();
+  const loadDrafts = async () => { if (await run(() => call('content.loadDrafts', {}, true), 'Suggested drafts added to the empty blocks. Replace every [to fill in] and review before approving.')) list.reload(); };
   const save = async () => { if (await run(() => call('content.save', edit!, true), 'Saved. Publish the website to update the pages.')) { setEdit(null); list.reload(); } };
   return (
     <div>
       <H1>Website content</H1>
       <p className="mb-4 max-w-3xl text-sm text-charcoal-700">Text for the home, About, policy and FAQ pages. Homepage and About blocks show only when approved. Policies always show, with a “draft awaiting review” notice until approved. Have policies checked by a legal adviser before approving.</p>
+      {list.data && list.data.some((b) => !b.body) && <button className="btn-outline mb-4 px-4 py-2 text-sm" disabled={busy} onClick={loadDrafts}>Load suggested drafts into empty blocks</button>}
       <ErrorBox text={list.error} />
       {!list.data ? <Loading /> : <Table rows={list.data} onRow={setEdit} cols={[
         { key: 'label', label: 'Block' },

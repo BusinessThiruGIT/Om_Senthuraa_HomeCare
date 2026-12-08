@@ -19,7 +19,7 @@ const ADDRESS = { fullName: 'Test Customer', mobile: '9876543210', line1: '12, T
 const CUSTOMER = { name: 'Test Customer', mobile: '+91 98765 43210', email: 'buyer@test.local' };
 
 /** Fresh store: setup + seed from the real Drive layout + owner signed in. */
-function fresh() {
+function fresh(opts = {}) {
   const gas = createGas({ drive: realDriveLayout(), quiet: true });
   gas.g.setup();
   gas.g.seedFromDrive();
@@ -28,6 +28,8 @@ function fresh() {
   let t = ok(gas.call('auth.login', { email: 'owner@test.local', password: temp }), 'login').token;
   ok(gas.call('auth.changePassword', { currentPassword: temp, newPassword: OWNER_PW }, { token: t, requestId: rid() }), 'change pw');
   const admin = (action, payload = {}) => gas.call(action, payload, { token: t, requestId: rid() });
+  // Most tests check the strict catalogue; the coming-soon preview has its own tests.
+  if (!opts.comingSoon) ok(admin('settings.save', { values: { SHOW_COMING_SOON: 'FALSE' } }), 'coming soon off');
   return { gas, admin, temp };
 }
 
@@ -78,6 +80,38 @@ function placeOrder(gas, items, extra = {}) {
   check('draft products are not public', cat.products.length === 0 && cat.categories.length === 0);
   const jas = productBySlug(gas, 'jasmine');
   check('activating an incomplete product is refused', code(admin('products.setStatus', { id: jas.Product_ID, status: 'Active' })) === 'INCOMPLETE');
+}
+
+// ---------- Coming-soon preview (drafts with photos) ----------
+{
+  const { gas, admin } = fresh({ comingSoon: true });
+  let cat = ok(gas.call('catalog.get', {}), 'catalog');
+  check('coming soon: drafts with a photo are listed', cat.products.length === 16 && cat.products.every((p) => p.comingSoon === true) && cat.categories.length === 4);
+  check('coming soon: no price, stock or invented data', cat.products.every((p) => p.price === 0 && p.mrp === 0 && p.stock === 'out' && p.available === 0 && !p.sku));
+  const jas = productBySlug(gas, 'jasmine');
+  check('coming soon: cannot be quoted or ordered', (() => { const q = gas.call('checkout.quote', { items: [{ productId: jas.Product_ID, quantity: 1 }] }); return !(q.ok && q.data.ok); })());
+  check('coming soon: photos included in the build export', ok(gas.call('build.images', {}, { token: gas.props.BUILD_TOKEN }), 'imgs').some((x) => x.ref === jas.Main_Image_URL));
+  completeProduct(admin, jas.Product_ID, { price: 90, mrp: 100, stock: 20 });
+  cat = ok(gas.call('catalog.get', {}), 'catalog');
+  const pj = cat.products.find((p) => p.slug === 'jasmine');
+  check('coming soon: an activated product shows normally', pj.comingSoon === false && pj.price === 90 && cat.products.length === 16);
+  ok(admin('settings.save', { values: { SHOW_COMING_SOON: 'FALSE' } }), 'off');
+  cat = ok(gas.call('catalog.get', {}), 'catalog');
+  check('coming soon: switching it off hides drafts', cat.products.length === 1 && cat.products[0].slug === 'jasmine');
+}
+
+// ---------- Suggested content drafts ----------
+{
+  const { gas, admin } = fresh();
+  ok(admin('content.save', { key: 'about_intro', title: 'About', body: 'Owner text', approved: true }), 'own text');
+  const r = ok(admin('content.loadDrafts'), 'drafts');
+  const rows = Object.fromEntries(gas.sheetRows('Content').map((c) => [c.Content_Key, c]));
+  check('drafts: fill empty blocks, never overwrite owner text', rows.about_intro.Body === 'Owner text' && rows.about_intro.Approved === true && !r.filled.includes('about_intro') && rows.policy_privacy.Body.length > 200);
+  check('drafts: never approved automatically', r.filled.every((k) => rows[k].Approved === false));
+  check('drafts: no invented testimonials or offers', !rows.home_testimonials.Body && !rows.home_offers.Body);
+  const cat = ok(gas.call('catalog.get', {}), 'cat');
+  check('drafts: policies/FAQ public with draft notice, home/about hidden until approved', cat.content.policy_terms && cat.content.policy_terms.approved === false && cat.content.faq && !cat.content.home_hero_title && !cat.content.about_story);
+  check('drafts: second load changes nothing', ok(admin('content.loadDrafts'), 'again').filled.length === 0);
 }
 
 // ---------- Admin security ----------

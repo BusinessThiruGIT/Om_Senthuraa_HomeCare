@@ -8,6 +8,8 @@ export interface Product {
   images: string[]; stock: StockState; available: number;
   featured: boolean; newArrival: boolean; shipsNationwide: boolean;
   sold: number; sortOrder: number; createdAt: string; updatedAt: string;
+  /** Draft shown as "Price coming soon": not orderable, no price. */
+  comingSoon?: boolean;
 }
 
 export interface Category { id: string; name: string; slug: string; description: string; image: string; order: number; count: number }

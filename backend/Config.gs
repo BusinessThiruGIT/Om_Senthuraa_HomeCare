@@ -156,6 +156,7 @@ var DEFAULT_SETTINGS = [
   ['ANNOUNCEMENT_TEXT', '', 'Announcement bar text (offers etc.)', true],
   ['ANNOUNCEMENT_ACTIVE', 'FALSE', 'Show the announcement bar', true],
   ['NEWSLETTER_ENABLED', 'FALSE', 'Show newsletter sign-up', true],
+  ['SHOW_COMING_SOON', 'TRUE', 'Show Draft products that have a photo as "Price coming soon" (not orderable) until you activate them', false],
   ['SITE_URL', '', 'Public website URL, e.g. https://www.example.in (used in emails & links)', true],
   ['ALERT_EMAIL', '', 'Where low-stock and new-order alerts go', false],
   ['EMAIL_NOTIFICATIONS', 'TRUE', 'Send customer order emails', false],

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = find((await params).slug);
   if (!p) return { title: 'Product', robots: { index: false } };
   const img = imageFor(p.images[0]);
-  const desc = (p.shortDescription || `${p.name}${p.packageSize ? ' (' + p.packageSize + ')' : ''} from ${businessName()}. Price ₹${p.price}${p.mrp > p.price ? ', MRP ₹' + p.mrp : ''}.`).slice(0, 160);
+  const desc = (p.shortDescription || `${p.name}${p.packageSize ? ' (' + p.packageSize + ')' : ''} from ${businessName()}.${p.comingSoon ? ' Coming soon.' : ' Price ₹' + p.price + (p.mrp > p.price ? ', MRP ₹' + p.mrp : '') + '.'}`).slice(0, 160);
   return {
     title: `${p.name}${p.packageSize ? ' – ' + p.packageSize : ''}`,
     description: desc,
@@ -33,7 +33,7 @@ function productJsonLd(slug: string) {
     description: p.shortDescription || p.description || undefined,
     image: img ? [(SITE_URL || '') + img.src] : undefined,
     brand: { '@type': 'Brand', name: businessName() },
-    offers: {
+    offers: p.comingSoon ? undefined : {
       '@type': 'Offer', priceCurrency: 'INR', price: p.price, url: SITE_URL ? `${SITE_URL}/p/${p.slug}/` : undefined,
       availability: p.stock === 'out' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition'
     }

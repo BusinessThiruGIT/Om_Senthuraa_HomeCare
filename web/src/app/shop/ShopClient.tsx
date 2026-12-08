@@ -28,13 +28,14 @@ export default function ShopClient({ categorySlug, title, description }: { categ
     const r = catalog.products.filter((p) => {
       if (cat && p.categorySlug !== cat) return false;
       if (inStock && p.stock === 'out') return false;
-      if (p.price < lo || p.price > hi) return false;
+      if ((min || max) && (p.comingSoon || p.price < lo || p.price > hi)) return false;
       const hay = (p.name + ' ' + p.categoryName + ' ' + p.sku + ' ' + p.shortDescription).toLowerCase();
       return words.every((w) => hay.includes(w));
     });
     const by: Record<SortKey, (a: typeof r[0], b: typeof r[0]) => number> = {
       popular: (a, b) => b.sold - a.sold || a.sortOrder - b.sortOrder,
-      price_asc: (a, b) => a.price - b.price, price_desc: (a, b) => b.price - a.price,
+      price_asc: (a, b) => Number(!!a.comingSoon) - Number(!!b.comingSoon) || a.price - b.price,
+      price_desc: (a, b) => Number(!!a.comingSoon) - Number(!!b.comingSoon) || b.price - a.price,
       newest: (a, b) => b.createdAt.localeCompare(a.createdAt), name: (a, b) => a.name.localeCompare(b.name)
     };
     return r.sort(by[sort]);

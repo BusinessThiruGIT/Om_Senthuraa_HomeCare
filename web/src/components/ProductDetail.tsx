@@ -70,6 +70,12 @@ export default function ProductDetail({ initial, slug }: { initial?: Product; sl
             {p.sku && <span>SKU: {p.sku}</span>}
           </div>
           {p.shortDescription && <p className="mt-4 text-lg leading-relaxed text-charcoal-700">{p.shortDescription}</p>}
+          {p.comingSoon ? (
+            <div className="mt-6 rounded-2xl bg-beige-100 p-5">
+              <p className="text-xl font-semibold text-forest-900">Price coming soon</p>
+              <p className="mt-1 text-sm text-charcoal-700">This product will be available to order shortly.</p>
+            </div>
+          ) : (<>
           <div className="mt-6">
             <PriceBlock p={p} large />
             {p.mrp > p.price && <p className="mt-1 text-sm text-charcoal-500">MRP {`₹${p.mrp}`} (inclusive of all taxes{catalog.settings.PRICES_INCLUDE_GST === 'FALSE' ? ' as applicable at checkout' : ''})</p>}
@@ -84,6 +90,7 @@ export default function ProductDetail({ initial, slug }: { initial?: Product; sl
             <button className="btn-primary flex-1 py-3 sm:flex-none sm:px-8" disabled={out} onClick={() => { add(p.id, qty); router.push('/checkout/'); }}>Buy Now</button>
           </div>
           <div className="mt-3"><WhatsAppOrder items={[{ productId: p.id, quantity: qty }]} label="Order through WhatsApp" className="btn-whatsapp w-full py-3 sm:w-auto sm:px-8" /></div>
+          </>)}
 
           {(shipping || !p.shipsNationwide) && (
             <div className="mt-6 flex gap-3 rounded-2xl bg-sage-100 p-4 text-sm text-charcoal-700">
