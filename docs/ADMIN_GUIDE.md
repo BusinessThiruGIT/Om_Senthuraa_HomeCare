@@ -17,6 +17,7 @@ Every change is written to the **Audit log** (Users & audit log).
   - a package size
   - at least one photo
 - The editor lists anything missing.
+- **Coming soon:** while the setting `SHOW_COMING_SOON` is TRUE (the default), Draft products that have a photo appear on the website as *Price coming soon*. They show the name and photo only and can't be added to the cart or ordered. Once you activate a product, it shows its price and can be ordered. Set the setting to FALSE to hide drafts completely.
 - Status meanings:
   - **Inactive:** hidden from the store, kept for later.
   - **Archived:** removed from lists.
@@ -79,7 +80,8 @@ Daily, weekly or monthly sales; sales by product or category; orders by status; 
 - **Website content:**
   - homepage text, About sections, the 5 policies and the FAQ;
   - homepage and About blocks appear only when **Approved**;
-  - policies show a "draft awaiting review" notice until approved, so have them checked by a legal adviser first.
+  - policies show a "draft awaiting review" notice until approved, so have them checked by a legal adviser first;
+  - **Load suggested drafts into empty blocks** fills only blocks that are still empty with starter text (policies, FAQ, About, homepage). It never overwrites your text and never approves anything. Replace every `[to fill in: ...]`, then approve. Testimonials and offers are never drafted: add only real ones.
 - **Settings:** business details, WhatsApp number, shipping charge, tax mode, PIN code rules and the announcement bar.
   - API keys are **not** here. They live in Script Properties.
 - Settings take effect on the next page load. Pages built in advance (the page title, SEO text) update after the next publish.
