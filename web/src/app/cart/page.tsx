@@ -58,7 +58,7 @@ export default function CartPage() {
           {q && gap > 0 && (
             <div className="mb-5 rounded-[18px] bg-gold-50 px-5 py-4 ring-1 ring-gold-100">
               <p className="flex items-center gap-2.5 text-[15px] text-forest-900"><IconTruck className="h-5 w-5 shrink-0 text-gold-600" />Add <b>{inr2(gap)}</b> more for <b>free delivery</b></p>
-              <div className="mt-3 h-2 rounded-full bg-white" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free delivery"><div className="h-2 rounded-full bg-gold-500 transition-[width] duration-500 ease-out" style={{ width: pct + '%' }} /></div>
+              <div className="mt-3 h-2 rounded-full bg-white" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free delivery"><div className="h-2 rounded-full bg-gold-500 transition-all" style={{ width: pct + '%' }} /></div>
             </div>
           )}
           {q?.shipping.free && <p className="mb-5 flex items-center gap-2.5 rounded-[18px] bg-sage-100 px-5 py-4 text-[15px] font-medium text-forest-800"><IconCheck className="h-5 w-5" />Your order qualifies for free delivery</p>}
@@ -74,7 +74,7 @@ export default function CartPage() {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        {prod?.categoryName && <p className="text-xs font-medium text-gold-700 sm:text-[13px]">{prod.categoryName}</p>}
+                        {prod?.categoryName && <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-600 sm:text-[11px]">{prod.categoryName}</p>}
                         {slug ? <Link href={productPath({ slug })} className="font-display text-base font-semibold text-forest-900 hover:underline sm:text-[19px]">{l.name}</Link> : <span className="font-display font-semibold">{l.name}</span>}
                         {l.packageSize && <p className="text-[13px] text-charcoal-500">{l.packageSize}</p>}
                       </div>
@@ -101,7 +101,7 @@ export default function CartPage() {
                 {q.online.enabled
                   ? <Link href="/checkout/" className={`btn-primary w-full py-3.5 text-base ${q.ok ? '' : 'pointer-events-none opacity-50'}`} aria-disabled={!q.ok}>Proceed to checkout <IconArrow className="h-4 w-4" /></Link>
                   : <p className="rounded-xl bg-beige-100 px-3 py-2 text-sm text-charcoal-700">Online payment is not available yet. Please send your order on WhatsApp and we will confirm it.</p>}
-                {catalog.features.whatsapp && q.online.enabled && <p className="text-center text-sm text-charcoal-500">or</p>}
+                {catalog.features.whatsapp && q.online.enabled && <p className="text-center text-xs uppercase tracking-wider text-charcoal-500">or</p>}
                 <WhatsAppOrder items={items} label="Send this cart on WhatsApp" className={q.online.enabled ? 'btn-wa-outline w-full py-3.5' : 'btn-whatsapp w-full py-3.5'} />
               </div>
               {catalog.features.onlineCheckout && <p className="mt-4 flex items-center justify-center gap-2 text-xs text-charcoal-500"><IconShield className="h-4 w-4 text-forest-600" />Payments secured by Razorpay</p>}
@@ -112,7 +112,7 @@ export default function CartPage() {
 
       {/* Mobile sticky checkout bar */}
       {q && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 material-bottom px-4 py-3 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-beige-200 bg-white/95 px-4 py-3 shadow-[0_-6px_20px_rgba(20,53,40,0.08)] backdrop-blur lg:hidden">
           <div className="flex-1"><p className="text-xs text-charcoal-500">Total</p><p className="text-lg font-bold text-forest-900">{inr2(q.total)}</p></div>
           {q.online.enabled
             ? <Link href="/checkout/" className={`btn-primary px-6 py-3 ${canCheckout ? '' : 'pointer-events-none opacity-50'}`} aria-disabled={!canCheckout}>Checkout <IconArrow className="h-4 w-4" /></Link>

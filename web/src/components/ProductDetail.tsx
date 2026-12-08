@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Product } from '@/lib/types';
 import { useCartActions, useCatalog, useToast } from './Providers';
 import ProductImage from './ProductImage';
@@ -35,14 +35,7 @@ export default function ProductDetail({ initial, slug }: { initial?: Product; sl
   const shipping = catalog.settings.SHIPPING_NOTE;
   const taxNote = catalog.settings.PRICES_INCLUDE_GST === 'FALSE' ? 'GST added at checkout' : 'Inclusive of all taxes';
   const buy = () => { add(p.id, qty); router.push('/checkout/'); };
-  const [added, setAdded] = useState(false);
-  const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(addedTimer.current), []);
-  const addToCart = () => {
-    add(p.id, qty); toast(`${qty} × ${p.name} added to cart`);
-    setAdded(true); clearTimeout(addedTimer.current); addedTimer.current = setTimeout(() => setAdded(false), 1400);
-  };
-  const addLabel = added ? <><IconCheck className="h-[18px] w-[18px]" /> Added</> : null;
+  const addToCart = () => { add(p.id, qty); toast(`${qty} × ${p.name} added to cart`); };
 
   return (
     <div className={`container-x pt-5 sm:pt-8 ${p.comingSoon ? 'pb-16' : 'pb-28 lg:pb-20'}`}>
@@ -109,7 +102,7 @@ export default function ProductDetail({ initial, slug }: { initial?: Product; sl
 
             <div className="mt-6 hidden items-center gap-3 lg:flex">
               <Qty value={qty} onChange={setQty} max={out ? 1 : max} />
-              <button className="btn-primary flex-1 py-3.5" disabled={out} onClick={addToCart}>{addLabel || <><IconCart className="h-[18px] w-[18px]" /> Add to cart</>}</button>
+              <button className="btn-primary flex-1 py-3.5" disabled={out} onClick={addToCart}><IconCart className="h-[18px] w-[18px]" /> Add to cart</button>
               <button className="btn-gold flex-1 py-3.5" disabled={out} onClick={buy}>Buy now</button>
             </div>
             <div className="mt-3 hidden lg:block"><WhatsAppOrder items={[{ productId: p.id, quantity: qty }]} label="Order through WhatsApp" className="btn-wa-outline w-full py-3.5" /></div>
@@ -158,12 +151,12 @@ export default function ProductDetail({ initial, slug }: { initial?: Product; sl
 
       {/* Mobile sticky buy bar */}
       {!p.comingSoon && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 material-bottom px-4 py-3 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-beige-200 bg-white/95 px-4 py-3 shadow-[0_-6px_20px_rgba(20,53,40,0.08)] backdrop-blur lg:hidden">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-charcoal-500">{qty} × {p.name}</p>
             <p className="font-bold text-forest-900">₹{(p.price * qty).toLocaleString('en-IN')}</p>
           </div>
-          <button className="btn-primary px-5 py-3" disabled={out} onClick={addToCart}>{addLabel || <><IconCart className="h-[18px] w-[18px]" />{out ? 'Out of stock' : 'Add to cart'}</>}</button>
+          <button className="btn-primary px-5 py-3" disabled={out} onClick={addToCart}><IconCart className="h-[18px] w-[18px]" />{out ? 'Out of stock' : 'Add to cart'}</button>
           <WhatsAppOrder items={[{ productId: p.id, quantity: qty }]} label={`Order ${p.name} on WhatsApp`} iconOnly className="btn-wa-outline h-12 w-12 shrink-0 p-0" />
         </div>
       )}

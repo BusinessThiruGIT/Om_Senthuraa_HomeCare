@@ -7,8 +7,7 @@ import ProductImage from '@/components/ProductImage';
 import { IconArrow, IconBox, IconLeaf, IconShield, IconTruck, IconWhatsApp } from '@/components/Icons';
 import { lines } from '@/lib/format';
 import { api } from '@/lib/api';
-import { hasArt, hasImage } from '@/lib/images';
-import ArtBg from '@/components/ArtBg';
+import { hasImage } from '@/lib/images';
 import { productPath } from '@/lib/catalog';
 import type { Product } from '@/lib/types';
 
@@ -50,8 +49,7 @@ export default function HomeClient() {
     .map((x) => catalog.products.find((p) => p.categoryId === x.id && hasImage(p.images[0])))
     .filter(Boolean).slice(0, 2) as Product[];
   const rowCats = [...cats].sort((a, b) => b.count - a.count).slice(0, 2);
-  const heroArt = hasArt('hero-desktop') || hasArt('hero-mobile');
-  const bannerCats =cats.filter((x) => !rowCats.includes(x)).slice(0, 2);
+  const bannerCats = cats.filter((x) => !rowCats.includes(x)).slice(0, 2);
   const offers = c.home_offers ? lines(c.home_offers.body) : [];
   const why = c.home_why_choose_us ? lines(c.home_why_choose_us.body).map((l) => l.split('|').map((x) => x.trim())) : [];
   const testimonials = c.home_testimonials ? lines(c.home_testimonials.body).map((l) => l.split('|').map((x) => x.trim())) : [];
@@ -75,14 +73,7 @@ export default function HomeClient() {
     <>
       {/* Hero – temple-arch collage */}
       <section className="relative overflow-hidden bg-[linear-gradient(160deg,var(--color-beige-100),var(--color-beige-50)_55%,var(--color-sage-100))]">
-        {heroArt && (
-          <>
-            <ArtBg name="hero-desktop" mobile="hero-mobile" priority />
-            {/* keeps the headline readable over the art: top-down on mobile, left-to-right on desktop */}
-            <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(243,237,226,.95),rgba(243,237,226,.82)_50%,rgba(243,237,226,.45))] lg:bg-[linear-gradient(90deg,rgba(243,237,226,.97),rgba(243,237,226,.88)_42%,rgba(243,237,226,.25)_72%,rgba(243,237,226,0))]" />
-          </>
-        )}
-        <div className="container-x relative grid items-center gap-8 py-8 sm:py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
+        <div className="container-x grid items-center gap-8 py-8 sm:py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
           <div className="max-w-xl">
             {cats.length > 0 && <p className="eyebrow text-[11px] sm:text-xs">{cats.map((x) => x.name).join(' · ')}</p>}
             <h1 className="h-display mt-3 text-[36px] leading-[1.06] sm:mt-4 sm:text-5xl lg:text-[60px]">{c.home_hero_title?.body || s.BUSINESS_NAME || 'Om Senthuraa Homecare Products'}</h1>
@@ -153,13 +144,12 @@ export default function HomeClient() {
 
       {payStep && (
         <section className="container-x section-y">
-          <div className="relative overflow-hidden rounded-[22px] bg-forest-900 p-6 text-white sm:rounded-[28px] sm:p-12">
-            <ArtBg name="band-forest" sizes="(min-width:1280px) 1200px, 100vw" className="opacity-25" />
-            <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div className="rounded-[22px] bg-forest-900 p-6 text-white sm:rounded-[28px] sm:p-12">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div><p className="eyebrow text-gold-500">Simple ordering</p><h2 className="mt-2 font-display text-2xl font-semibold sm:text-[34px]">Order your way</h2></div>
               <Link href="/shop/" className="btn-gold hidden px-6 py-3 sm:inline-flex">Start shopping</Link>
             </div>
-            <ol className="relative mt-6 grid gap-3 sm:mt-8 sm:gap-6 md:grid-cols-3">
+            <ol className="mt-6 grid gap-3 sm:mt-8 sm:gap-6 md:grid-cols-3">
               {steps.map(([t, d], i) => (
                 <li key={t} className="flex gap-4 rounded-[18px] border border-white/10 bg-white/[0.06] p-4 sm:block sm:rounded-[20px] sm:p-6">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500 font-bold text-forest-950">{i + 1}</span>
@@ -174,14 +164,8 @@ export default function HomeClient() {
       {bannerCats.length > 0 && (
         <section className="container-x section-y">
           <div className={`grid gap-4 sm:gap-6 ${bannerCats.length > 1 ? 'lg:grid-cols-[1.2fr_1fr]' : ''}`}>
-            <Link href={`/c/${bannerCats[0].slug}/`} className="group relative flex overflow-hidden rounded-[22px] bg-[linear-gradient(120deg,#7a2c12,#b4521f)] text-white shadow-soft">
-              {hasArt(`cat-${bannerCats[0].slug}`) && (
-                <>
-                  <ArtBg name={`cat-${bannerCats[0].slug}`} sizes="(min-width:1024px) 55vw, 100vw" className="transition duration-500 group-hover:scale-105" />
-                  <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(110deg,rgba(122,44,18,.94),rgba(122,44,18,.82)_50%,rgba(180,82,31,.45))]" />
-                </>
-              )}
-              <div className="relative flex flex-1 flex-col justify-center p-6 sm:p-11">
+            <Link href={`/c/${bannerCats[0].slug}/`} className="group flex overflow-hidden rounded-[22px] bg-[linear-gradient(120deg,#7a2c12,#b4521f)] text-white shadow-soft">
+              <div className="flex flex-1 flex-col justify-center p-6 sm:p-11">
                 <p className="eyebrow text-gold-100">{plural(bannerCats[0].count)}</p>
                 <h2 className="mt-2 font-display text-2xl font-semibold leading-tight sm:text-[34px]">{bannerCats[0].name}</h2>
                 {bannerCats[0].description && <p className="mt-3 text-sm leading-relaxed text-[#fde9d8] sm:text-base">{bannerCats[0].description}</p>}
@@ -191,12 +175,7 @@ export default function HomeClient() {
             </Link>
             {bannerCats[1] && (
               <Link href={`/c/${bannerCats[1].slug}/`} className="group relative block min-h-[240px] overflow-hidden rounded-[22px] shadow-soft">
-                <div className="absolute inset-0 transition duration-500 group-hover:scale-105">
-                  {/* the real category photo wins; mood art only fills in when there is none */}
-                  {!hasImage(catImg(bannerCats[1].id)) && hasArt(`cat-${bannerCats[1].slug}`)
-                    ? <ArtBg name={`cat-${bannerCats[1].slug}`} sizes="(min-width:1024px) 40vw, 100vw" />
-                    : <ProductImage refStr={catImg(bannerCats[1].id)} alt={bannerCats[1].name} sizes="(min-width:1024px) 40vw, 100vw" />}
-                </div>
+                <div className="absolute inset-0 transition duration-500 group-hover:scale-105"><ProductImage refStr={catImg(bannerCats[1].id)} alt={bannerCats[1].name} sizes="(min-width:1024px) 40vw, 100vw" /></div>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest-950/90 to-transparent p-6 pt-16 sm:p-7 sm:pt-20">
                   <h3 className="font-display text-2xl font-semibold text-white sm:text-[26px]">{bannerCats[1].name}</h3>
                   <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-gold-100">Explore {plural(bannerCats[1].count)} <IconArrow className="h-4 w-4" /></span>
@@ -215,10 +194,9 @@ export default function HomeClient() {
 
       {offers.length > 0 && (
         <section className="container-x section-y">
-          <div className="relative overflow-hidden rounded-[22px] border border-gold-100 bg-gold-50 px-6 py-10 text-center sm:px-12">
-            <ArtBg name="festive" sizes="(min-width:1280px) 1200px, 100vw" className="opacity-20" />
-            <p className="eyebrow relative mb-3">Special offers</p>
-            <ul className="relative space-y-2 font-display text-xl text-forest-900 sm:text-2xl">{offers.map((o, i) => <li key={i}>{o}</li>)}</ul>
+          <div className="rounded-[22px] border border-gold-100 bg-gold-50 px-6 py-10 text-center sm:px-12">
+            <p className="eyebrow mb-3">Special offers</p>
+            <ul className="space-y-2 font-display text-xl text-forest-900 sm:text-2xl">{offers.map((o, i) => <li key={i}>{o}</li>)}</ul>
           </div>
         </section>
       )}

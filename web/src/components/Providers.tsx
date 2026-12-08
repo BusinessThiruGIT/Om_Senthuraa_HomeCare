@@ -99,7 +99,7 @@ function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2 px-4 sm:bottom-6">
         {list.map((t) => (
-          <div key={t.id} className={`toast-in pointer-events-auto rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-lift ${t.tone === 'error' ? 'bg-red-700' : 'bg-forest-900'}`}>{t.text}</div>
+          <div key={t.id} className={`fade-up pointer-events-auto rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-lift ${t.tone === 'error' ? 'bg-red-700' : 'bg-forest-900'}`}>{t.text}</div>
         ))}
       </div>
     </ToastCtx.Provider>

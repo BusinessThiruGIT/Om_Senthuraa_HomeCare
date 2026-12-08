@@ -4,8 +4,6 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useCatalog } from '@/components/Providers';
 import ProductCard from '@/components/ProductCard';
-import ArtBg from '@/components/ArtBg';
-import { hasArt } from '@/lib/images';
 import { IconClose, IconSearch, IconWhatsApp } from '@/components/Icons';
 
 const SORTS = { popular: 'Popularity', price_asc: 'Price: low to high', price_desc: 'Price: high to low', newest: 'Newest', name: 'Name' } as const;
@@ -23,8 +21,6 @@ export default function ShopClient({ categorySlug, title, description }: { categ
   const [sort, setSort] = useState<SortKey>((params.get('sort') as SortKey) in SORTS ? (params.get('sort') as SortKey) : 'popular');
   const [shown, setShown] = useState(PAGE);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sheetClosing, setSheetClosing] = useState(false);
-  const closeFilters = () => { if (sheetClosing) return; setSheetClosing(true); setTimeout(() => { setFiltersOpen(false); setSheetClosing(false); }, 220); };
   useEffect(() => { setQ(params.get('q') || ''); }, [params]);
   useEffect(() => setShown(PAGE), [q, cat, min, max, inStock, sort]);
 
@@ -51,7 +47,6 @@ export default function ShopClient({ categorySlug, title, description }: { categ
   }, [catalog.products, dq, cat, dMin, dMax, inStock, sort]);
 
   const activeCat = catalog.categories.find((c) => c.slug === cat);
-  const catArt = categorySlug && hasArt(`cat-${categorySlug}`) ? `cat-${categorySlug}` : '';
   const cats = catalog.categories.filter((c) => c.count > 0);
   const filterCount = (q ? 1 : 0) + (cat && !categorySlug ? 1 : 0) + (min || max ? 1 : 0) + (inStock ? 1 : 0);
   const clearAll = () => { setQ(''); setMin(''); setMax(''); setInStock(false); if (!categorySlug) setCat(''); };
@@ -106,17 +101,10 @@ export default function ShopClient({ categorySlug, title, description }: { categ
 
   return (
     <div className="container-x pb-16 pt-6 sm:pb-20 sm:pt-8">
-      <div className={catArt ? 'relative overflow-hidden rounded-[22px] px-5 py-6 shadow-soft sm:px-8 sm:py-9' : ''}>
-      {catArt && (
-        <>
-          <ArtBg name={catArt} sizes="(min-width:1280px) 1200px, 100vw" />
-          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(243,237,226,.9),rgba(243,237,226,.8))] lg:bg-[linear-gradient(90deg,rgba(243,237,226,.96),rgba(243,237,226,.85)_45%,rgba(243,237,226,.35))]" />
-        </>
-      )}
-      <nav aria-label="Breadcrumb" className="relative text-sm text-charcoal-500">
+      <nav aria-label="Breadcrumb" className="text-sm text-charcoal-500">
         <Link href="/" className="hover:text-forest-800">Home</Link> / {categorySlug ? <><Link href="/shop/" className="hover:text-forest-800">Shop</Link> / <span className="text-charcoal-700">{title || activeCat?.name}</span></> : <span className="text-charcoal-700">Shop</span>}
       </nav>
-      <header className="relative mt-3 flex flex-wrap items-end justify-between gap-4">
+      <header className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="h-display text-[32px] sm:text-[44px]">{title || activeCat?.name || 'All products'}</h1>
           {(description || activeCat?.description)
@@ -132,7 +120,6 @@ export default function ShopClient({ categorySlug, title, description }: { categ
           </label>
         </div>
       </header>
-      </div>
 
       {cats.length > 1 && (
         <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
@@ -152,11 +139,11 @@ export default function ShopClient({ categorySlug, title, description }: { categ
 
         {filtersOpen && (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
-            <div data-closing={sheetClosing || undefined} className="scrim absolute inset-0 bg-forest-950/40" onClick={closeFilters} />
-            <div data-closing={sheetClosing || undefined} className="sheet-bottom absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[22px] bg-white p-5 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-lift">
-              <div className="mb-4 flex items-center justify-between"><h2 className="font-display text-xl font-semibold text-forest-900">Filters</h2><button onClick={closeFilters} className="rounded-full p-2 hover:bg-beige-100" aria-label="Close filters"><IconClose className="h-5 w-5" /></button></div>
+            <div className="absolute inset-0 bg-forest-950/40" onClick={() => setFiltersOpen(false)} />
+            <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[22px] bg-white p-5 pb-8 shadow-lift">
+              <div className="mb-4 flex items-center justify-between"><h2 className="font-display text-xl font-semibold text-forest-900">Filters</h2><button onClick={() => setFiltersOpen(false)} className="rounded-full p-2 hover:bg-beige-100" aria-label="Close filters"><IconClose className="h-5 w-5" /></button></div>
               {filters}
-              <div className="mt-6 flex gap-3"><button className="btn-outline flex-1" onClick={clearAll}>Clear all</button><button className="btn-primary flex-1" onClick={closeFilters}>Show {list.length} product{list.length === 1 ? '' : 's'}</button></div>
+              <div className="mt-6 flex gap-3"><button className="btn-outline flex-1" onClick={clearAll}>Clear all</button><button className="btn-primary flex-1" onClick={() => setFiltersOpen(false)}>Show {list.length} product{list.length === 1 ? '' : 's'}</button></div>
             </div>
           </div>
         )}

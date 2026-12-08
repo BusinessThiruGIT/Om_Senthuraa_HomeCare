@@ -6,7 +6,6 @@
   "scripts": {
     "data": "node scripts/fetch-catalog.mjs",
     "images": "node scripts/sync-images.mjs",
-    "art": "node scripts/build-art.mjs",
     "dev": "node scripts/fetch-catalog.mjs && next dev -p 3000",
     "build": "node scripts/fetch-catalog.mjs && node scripts/sync-images.mjs && next build",
     "start": "npx serve@14.2.4 out -l 3000",
