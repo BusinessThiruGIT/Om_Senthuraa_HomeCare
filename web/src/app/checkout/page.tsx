@@ -277,7 +277,7 @@ export default function CheckoutPage() {
 
       {/* Mobile sticky pay bar */}
       {q && online && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-beige-200 bg-white/95 px-4 py-3 shadow-[0_-6px_20px_rgba(20,53,40,0.08)] backdrop-blur lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 material-bottom px-4 py-3 lg:hidden">
           <div className="flex items-center justify-between text-[13px]"><span className="text-charcoal-500">Total incl. delivery</span><b className="text-[17px] text-forest-900">{inr2(q.total)}</b></div>
           <button type="submit" form="checkout-form" className="btn-primary mt-2.5 w-full py-3.5" disabled={busy || !q.ok}><IconShield className="h-[18px] w-[18px]" />{busy ? 'Processing…' : 'Pay securely'}</button>
         </div>

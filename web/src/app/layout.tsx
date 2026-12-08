@@ -12,7 +12,8 @@ import { preconnect } from 'react-dom';
 import { API_URL } from '@/lib/api';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', weight: ['500', '600', '700'] });
+// Variable Fraunces with its optical-size axis: big headlines get the display cut, small names the text cut.
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', axes: ['opsz'] });
 
 const name = businessName();
 const desc = buildCatalog.settings.TAGLINE || `${name}: shop homecare products online or order on WhatsApp.`;
