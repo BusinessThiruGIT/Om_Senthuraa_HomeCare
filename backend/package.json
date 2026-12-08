@@ -1,0 +1,16 @@
+{
+  "name": "om-senthuraa-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Om Senthuraa Homecare Products - Google Apps Script API (deployed with clasp)",
+  "scripts": {
+    "test": "node test/run-tests.mjs",
+    "dev": "node test/dev-server.mjs",
+    "deploy": "pwsh -NoProfile -File deploy.ps1",
+    "clasp:login": "clasp -A .clasp-auth/.clasprc.json login",
+    "clasp:whoami": "clasp -A .clasp-auth/.clasprc.json list"
+  },
+  "devDependencies": {
+    "@google/clasp": "2.4.2"
+  }
+}

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Brand palette: forest green, white, soft beige, sage, charcoal */
+@theme {
+  --color-forest-950: #0f281d;
+  --color-forest-900: #163a2a;
+  --color-forest-800: #1f4d3a;
+  --color-forest-700: #2a6149;
+  --color-forest-600: #367a5c;
+  --color-forest-100: #e3efe7;
+  --color-sage-50: #f6f9f6;
+  --color-sage-100: #eef3ee;
+  --color-sage-200: #dbe6dc;
+  --color-sage-300: #c3d5c5;
+  --color-sage-400: #9db8a0;
+  --color-sage-500: #84a088;
+  --color-sage-600: #6b8a6f;
+  --color-beige-50: #fbf8f3;
+  --color-beige-100: #f6f1e7;
+  --color-beige-200: #efe6d6;
+  --color-beige-300: #e2d4bb;
+  --color-charcoal-900: #2b2b2b;
+  --color-charcoal-700: #4a4a48;
+  --color-charcoal-500: #77766f;
+  --color-gold-500: #b8893b;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --shadow-soft: 0 1px 2px rgb(31 77 58 / 0.04), 0 8px 24px -12px rgb(31 77 58 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(31 77 58 / 0.06), 0 18px 40px -18px rgb(31 77 58 / 0.32);
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--color-beige-50); color: var(--color-charcoal-900); font-family: var(--font-sans); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn, .btn-primary, .btn-outline, .btn-whatsapp, .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-forest-800 text-white hover:bg-forest-700 active:bg-forest-900; }
+  .btn-outline { @apply border border-forest-800/25 bg-white text-forest-800 hover:border-forest-800 hover:bg-sage-100; }
+  .btn-whatsapp { @apply bg-[#1f9d55] text-white hover:bg-[#188346]; }
+  .btn-ghost { @apply text-forest-800 hover:bg-sage-100; }
+  .card { @apply rounded-2xl bg-white shadow-soft ring-1 ring-forest-900/5; }
+  .input { @apply w-full rounded-xl border border-sage-300 bg-white px-3.5 py-2.5 text-[15px] text-charcoal-900 placeholder:text-charcoal-500/70 focus:border-forest-700 focus:outline-none focus:ring-2 focus:ring-forest-700/20; }
+  .label { @apply mb-1.5 block text-sm font-medium text-charcoal-700; }
+  .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-sage-600; }
+  .h-display { @apply font-display font-semibold tracking-tight text-forest-900; }
+  .prose-plain p { @apply mb-4 leading-relaxed text-charcoal-700; }
+}
+
+.fade-up { animation: fadeUp 0.5s ease-out both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
