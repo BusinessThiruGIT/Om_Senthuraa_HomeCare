@@ -61,22 +61,26 @@ Go to Apps Script → Project Settings → Script Properties. Secrets are never 
 
 Run `showConfig()` to check what is set. Secrets are shown only as their last 4 characters.
 
-## 5. Website on Cloudflare Pages
+## 5. Website on Cloudflare (Workers static assets)
 
-1. Push the repository to GitHub, then go to Cloudflare Pages → **Create project** → connect the repository.
-2. Build settings:
-   - Root directory: `web`
+The live site is a Cloudflare **Worker** with static assets only (no server code): project `om-senthuraa-homecare`, built by Workers Builds from the GitHub repository `BusinessThiruGIT/Om_Senthuraa_HomeCare`, branch `main`. `web/wrangler.jsonc` tells it to serve `web/out`; `web/public/_headers` adds the security and cache headers.
+
+1. Workers & Pages → **Create** → import the GitHub repository.
+2. Build settings (Settings → Build):
+   - Root directory / path: `web`
    - Build command: `npm run build`
-   - Output directory: `out`
-   - Environment variable `NODE_VERSION`: 20
-3. Environment variables (Production):
+   - Deploy command: `npx wrangler deploy` (the project name must match `name` in `wrangler.jsonc`)
+3. Build variables:
    - `NEXT_PUBLIC_API_URL`: the `/exec` URL
-   - `NEXT_PUBLIC_SITE_URL`: `https://your-domain` (no trailing slash)
-   - `BUILD_TOKEN`: the Script Property value. Mark it as **encrypted**.
+   - `NEXT_PUBLIC_SITE_URL`: the site's address, e.g. `https://om-senthuraa-homecare.<subdomain>.workers.dev` or the custom domain (no trailing slash)
+   - `NODE_VERSION`: `22`
+   - `BUILD_TOKEN`: the Script Property value, stored as a **secret**.
    - **Never** set `NEXT_PUBLIC_DEV_MOCK_PAY` here.
-4. Go to Settings → Builds → **Deploy hooks**, and add a hook. Put its URL in the Script Property `DEPLOY_HOOK_URL`.
+4. Settings → Builds → **Deploy Hooks**: add a hook for branch `main`. Put its URL in the Script Property `DEPLOY_HOOK_URL` (treat it as a secret: anyone with it can start builds).
    - Product and setting changes set a "site changed" flag. The 15-minute trigger, or **Publish website changes** on the Dashboard, then rebuilds the site.
-5. Custom domain: Pages → Custom domains. HTTPS is automatic. Then set `SITE_URL` in admin Settings to the same address.
+5. Custom domain: the Worker → Settings → Domains & Routes → **Add custom domain** (the domain must be on Cloudflare). HTTPS is automatic. Then update `NEXT_PUBLIC_SITE_URL` and `SITE_URL` in admin Settings to the same address, and rebuild.
+
+Cloudflare Pages works the same way (output directory `out`, Settings → Builds → Deploy hooks) if you prefer it.
 
 Live prices and stock always come from the API when a page loads. A rebuild is needed only for new or renamed products, photos, and SEO text.
 
