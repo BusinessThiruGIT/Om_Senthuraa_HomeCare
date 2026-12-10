@@ -38,7 +38,7 @@ function ProductCard({ p, priority = false }: { p: Product; priority?: boolean }
   const href = productPath(p);
   const out = p.stock === 'out';
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-soft ring-1 ring-forest-900/5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+    <article className="cine-card group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-soft ring-1 ring-forest-900/5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
       <Link href={href} className="relative block aspect-[4/5] overflow-hidden bg-beige-100" aria-label={p.name}>
         <div className="h-full w-full transition duration-500 group-hover:scale-[1.03]"><ProductImage refStr={p.images[0]} alt={p.name} priority={priority} /></div>
         <div className="absolute left-2.5 top-2.5 flex flex-wrap items-start gap-1.5 sm:left-3 sm:top-3">

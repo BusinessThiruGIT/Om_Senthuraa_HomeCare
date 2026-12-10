@@ -79,3 +79,41 @@ body { background: var(--color-beige-50); color: var(--color-charcoal-900); font
 @media (prefers-reduced-motion: reduce) { .fade-up { animation: none; } *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* ---------------------------------------------------------------------------
+   Cinematic scroll storytelling.
+   CSS scroll-driven animations only: run by the browser off the main thread, no JS.
+   Only transform and opacity animate. At scroll 0 everything is in its resting
+   state, so first paint / LCP is unchanged. Browsers without scroll timelines
+   (Firefox, older Safari) and visitors who reduce motion get the static page.
+   --------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hero: the arch photo zooms and drifts slower than the page; side photos rise
+       at their own speed; the headline lifts away. Timeline = the first screen of scroll. */
+    .cine-hero-main { animation: cineHeroMain linear both; animation-timeline: scroll(root block); animation-range: 0px 100vh; }
+    .cine-hero-side { animation: cineHeroSide linear both; animation-timeline: scroll(root block); animation-range: 0px 100vh; }
+    .cine-hero-side-2 { animation: cineHeroSide2 linear both; animation-timeline: scroll(root block); animation-range: 0px 100vh; }
+    .cine-hero-copy { animation: cineHeroCopy linear both; animation-timeline: scroll(root block); animation-range: 0px 80vh; }
+
+    /* Scenes and cards fade up as they enter the screen. */
+    .cine-scene, .cine-card { animation: cineRise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .cine-card { animation-range: entry 5% entry 85%; }
+
+    /* Banner photo pans inside its frame while the banner crosses the screen. */
+    .cine-pan { animation: cinePan linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+
+    /* Kolam hairlines draw outward from the centre ornament. */
+    .cine-rule { view-timeline: --cine-rule block; }
+    .cine-rule::before, .cine-rule::after { animation: cineRule linear both; animation-timeline: --cine-rule; animation-range: entry 20% cover 45%; }
+    .cine-rule::before { transform-origin: right center; }
+    .cine-rule::after { transform-origin: left center; }
+  }
+}
+@keyframes cineHeroMain { from { transform: none; } to { transform: translateY(3%) scale(1.08); } }
+@keyframes cineHeroSide { from { transform: none; } to { transform: translateY(-28%); } }
+@keyframes cineHeroSide2 { from { transform: none; } to { transform: translateY(-14%); } }
+@keyframes cineHeroCopy { from { opacity: 1; transform: none; } to { opacity: 0.25; transform: translateY(-32px); } }
+@keyframes cineRise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes cinePan { from { transform: scale(1.12) translateY(-5%); } to { transform: scale(1.12) translateY(5%); } }
+@keyframes cineRule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
