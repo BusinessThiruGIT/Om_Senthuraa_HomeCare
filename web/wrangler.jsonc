@@ -1,7 +1,7 @@
 // Cloudflare Workers (static assets only): serves the exported site in ./out. No server code.
 // Cloudflare build settings: root directory "web", build command "npm run build", deploy command "npx wrangler deploy".
 {
-  "name": "shop",
+  "name": "om-senthuraa-homecare",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",

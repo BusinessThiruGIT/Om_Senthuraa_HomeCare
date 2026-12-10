@@ -63,7 +63,7 @@ Run `showConfig()` to check what is set. Secrets are shown only as their last 4 
 
 ## 5. Website on Cloudflare (Workers static assets)
 
-The live site is a Cloudflare **Worker** with static assets only (no server code): Worker `shop` (renamed from `om-senthuraa-homecare`; the name in `web/wrangler.jsonc` must match the Worker name in Cloudflare), built by Workers Builds from the GitHub repository `BusinessThiruGIT/Om_Senthuraa_HomeCare`, branch `main`. `web/wrangler.jsonc` tells it to serve `web/out`; `web/public/_headers` adds the security and cache headers.
+The live site is a Cloudflare **Worker** with static assets only (no server code): Worker `om-senthuraa-homecare` (the name in `web/wrangler.jsonc` must match the Worker name in Cloudflare), served at **https://omsenthuraa.in** (custom domain) and https://om-senthuraa-homecare.<subdomain>.workers.dev, built by Workers Builds from the GitHub repository `BusinessThiruGIT/Om_Senthuraa_HomeCare`, branch `main`. `web/wrangler.jsonc` tells it to serve `web/out`; `web/public/_headers` adds the security and cache headers.
 
 1. Workers & Pages → **Create** → import the GitHub repository.
 2. Build settings (Settings → Build):
@@ -72,7 +72,7 @@ The live site is a Cloudflare **Worker** with static assets only (no server code
    - Deploy command: `npx wrangler deploy` (the project name must match `name` in `wrangler.jsonc`)
 3. Build variables:
    - `NEXT_PUBLIC_API_URL`: the `/exec` URL
-   - `NEXT_PUBLIC_SITE_URL`: the site's address, e.g. `https://shop.<subdomain>.workers.dev` or the custom domain (no trailing slash)
+   - `NEXT_PUBLIC_SITE_URL`: the site's address, `https://omsenthuraa.in` (no trailing slash)
    - `NODE_VERSION`: `22`
    - `BUILD_TOKEN`: the Script Property value, stored as a **secret**.
    - **Never** set `NEXT_PUBLIC_DEV_MOCK_PAY` here.
