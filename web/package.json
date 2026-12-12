@@ -8,7 +8,7 @@
     "images": "node scripts/sync-images.mjs",
     "dev": "node scripts/fetch-catalog.mjs && next dev -p 3000",
     "verify": "node ../backend/test/run-tests.mjs && tsc --noEmit",
-    "build": "npm run verify && node scripts/fetch-catalog.mjs && node scripts/sync-images.mjs && next build",
+    "build": "node ../backend/test/run-tests.mjs && node scripts/fetch-catalog.mjs && node scripts/sync-images.mjs && tsc --noEmit && next build",
     "smoke": "node scripts/smoke.mjs",
     "start": "npx serve@14.2.4 out -l 3000",
     "typecheck": "tsc --noEmit"

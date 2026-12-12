@@ -26,7 +26,7 @@
 ## 3. Gaps and the plan, in priority order
 
 ### P1. Gate every deploy: done
-`web/package.json`: `build` now starts with `npm run verify` (the backend suite, then `tsc --noEmit`). A failing check stops the Cloudflare build, and the live site keeps the last good version. No Cloudflare setting changed. Tested: a deliberate type error stopped the build before `next build` ran.
+`web/package.json`: `build` now runs the backend suite first, then downloads the catalogue, then `tsc --noEmit`, and only then `next build`. A failing check stops the Cloudflare build, and the live site keeps the last good version. No Cloudflare setting changed. Tested: a deliberate type error stopped the build before `next build` ran.
 - Optional: a GitHub Actions workflow running the same steps on pull requests, if you start using branches.
 
 ### P2. Post-deploy smoke test: done
