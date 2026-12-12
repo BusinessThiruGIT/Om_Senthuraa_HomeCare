@@ -99,3 +99,9 @@ Deploy the test API with `.\deploy.ps1 -Env test`. Each project has its own Scri
 - Sign in at `https://your-domain/admin/` and change the temporary password.
 - Work through the Dashboard checklist: logo, WhatsApp number, contact details, shipping charge, product prices, policies.
 - Place a Razorpay **test-mode** order end to end before switching to live keys (RAZORPAY.md).
+
+### Safety checks on every deploy
+- **Before the build (automatic):** `npm run build` in `web` first runs `npm run verify`, which runs the 138 backend checks and the TypeScript check. If any of them fails, Cloudflare stops the build and the live site keeps the last good version. Nothing needs to change in the Cloudflare settings: the build command stays `npm run build`.
+- **After the build goes live (run it yourself):** from `web`, run
+  `npm run smoke -- https://omsenthuraa.in`
+  It only reads: it loads the main pages, the public catalogue, robots.txt and sitemap.xml, checks the security headers, and confirms the admin API refuses calls without a sign-in. It ends with `ALL PASSED` or a list of failures. It reads the API URL from `.env.local` (`NEXT_PUBLIC_API_URL`), or you can pass `--api=<url>`.
