@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Fraunces, Inter } from 'next/font/google';
 import './globals.css';
 import Providers from '@/components/Providers';
+import DepthEffects from '@/components/DepthEffects';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <StoreChrome><Header /></StoreChrome>
           <main id="main">{children}</main>
+          <DepthEffects />
           <StoreChrome><Footer /><FloatingWhatsApp /></StoreChrome>
         </Providers>
       </body>

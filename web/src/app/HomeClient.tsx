@@ -72,7 +72,7 @@ export default function HomeClient() {
   return (
     <>
       {/* Hero – temple-arch collage */}
-      <section className="relative overflow-hidden bg-[linear-gradient(160deg,var(--color-beige-100),var(--color-beige-50)_55%,var(--color-sage-100))]">
+      <section data-depth className="relative overflow-hidden bg-[linear-gradient(160deg,var(--color-beige-100),var(--color-beige-50)_55%,var(--color-sage-100))]">
         <div className="container-x grid items-center gap-8 py-8 sm:py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
           <div className="cine-hero-copy max-w-xl">
             {cats.length > 0 && <p className="eyebrow text-[11px] sm:text-xs">{cats.map((x) => x.name).join(' · ')}</p>}
@@ -93,15 +93,15 @@ export default function HomeClient() {
           <div className="relative mx-auto h-[300px] w-full max-w-[340px] sm:h-[480px] sm:max-w-[520px] lg:h-[540px]">
             <div className="absolute left-1/2 top-0 hidden h-[96%] w-[72%] -translate-x-1/2 rounded-b-[28px] rounded-t-[999px] border-[3px] border-gold-500 bg-forest-800 sm:block" />
             <div className="absolute left-[8%] top-0 h-[95%] w-[68%] overflow-hidden rounded-b-[16px] rounded-t-[999px] shadow-[0_0_0_5px_var(--color-beige-50),0_0_0_6.5px_var(--color-gold-500)] sm:left-1/2 sm:top-[5%] sm:h-[82%] sm:w-[62%] sm:-translate-x-1/2 sm:rounded-b-[20px] sm:shadow-none">
-              <div className="cine-hero-main h-full w-full"><ProductImage refStr={heroImg} alt={heroCat ? heroCat.name : (s.BUSINESS_NAME || 'Our products')} priority sizes="(min-width:1024px) 34vw, 70vw" /></div>
+              <div className="cine-hero-main depth-far h-full w-full"><ProductImage refStr={heroImg} alt={heroCat ? heroCat.name : (s.BUSINESS_NAME || 'Our products')} priority sizes="(min-width:1024px) 34vw, 70vw" /></div>
             </div>
             {side[0] && (
-              <Link href={productPath(side[0])} aria-label={side[0].name} className="cine-hero-side absolute bottom-0 right-0 w-[36%] overflow-hidden rounded-[16px] border-[5px] border-white shadow-lift sm:bottom-[5%] sm:left-0 sm:right-auto sm:w-[34%] sm:border-[6px]">
+              <Link href={productPath(side[0])} aria-label={side[0].name} className="cine-hero-side depth-near absolute bottom-0 right-0 w-[36%] overflow-hidden rounded-[16px] border-[5px] border-white shadow-lift sm:bottom-[5%] sm:left-0 sm:right-auto sm:w-[34%] sm:border-[6px]">
                 <div className="aspect-[4/5]"><ProductImage refStr={side[0].images[0]} alt={side[0].name} sizes="200px" /></div>
               </Link>
             )}
             {side[1] && (
-              <Link href={productPath(side[1])} aria-label={side[1].name} className="cine-hero-side-2 absolute bottom-0 right-0 hidden w-[30%] overflow-hidden rounded-[16px] border-[6px] border-white shadow-lift sm:block">
+              <Link href={productPath(side[1])} aria-label={side[1].name} className="cine-hero-side-2 depth-mid absolute bottom-0 right-0 hidden w-[30%] overflow-hidden rounded-[16px] border-[6px] border-white shadow-lift sm:block">
                 <div className="aspect-[4/5]"><ProductImage refStr={side[1].images[0]} alt={side[1].name} sizes="200px" /></div>
               </Link>
             )}
@@ -113,7 +113,7 @@ export default function HomeClient() {
         <Section eyebrow="Explore" title="Shop by category" link={{ href: '/categories/', label: 'All categories' }}>
           <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {cats.map((cat) => (
-              <Link key={cat.id} href={`/c/${cat.slug}/`} className="cine-card group card flex flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+              <div key={cat.id} className="cine-card h-full"><Link href={`/c/${cat.slug}/`} className="tilt group card flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
                 <div className="aspect-[4/3] overflow-hidden bg-beige-100 sm:aspect-[5/4]">
                   <div className="h-full w-full transition duration-500 group-hover:scale-105"><ProductImage refStr={catImg(cat.id)} alt={cat.name} sizes="(min-width:1024px) 25vw, 50vw" /></div>
                 </div>
@@ -124,7 +124,7 @@ export default function HomeClient() {
                   </div>
                   <p className="mt-1 text-xs text-charcoal-500 sm:text-sm">{cat.description ? <span className="hidden sm:inline">{cat.description} · </span> : null}{plural(cat.count)}</p>
                 </div>
-              </Link>
+              </Link></div>
             ))}
           </div>
         </Section>
