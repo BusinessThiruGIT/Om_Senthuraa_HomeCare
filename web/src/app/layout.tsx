@@ -16,14 +16,18 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'sw
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', weight: ['500', '600', '700'] });
 
 const name = businessName();
-const desc = buildCatalog.settings.TAGLINE || `${name}: shop homecare products online or order on WhatsApp.`;
+const categoryList = buildCatalog.categories.map((c) => c.name.toLowerCase()).join(', ');
+const desc = buildCatalog.settings.TAGLINE
+  || `${name}, Chinnamanur, Theni: ${categoryList || 'homecare products'} made by us. Shop online or order on WhatsApp.`;
+// Share preview (WhatsApp, Facebook) for pages without their own picture: the first category picture.
+const defaultShare = imageFor(buildCatalog.categories.find((c) => imageFor(c.image))?.image);
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
   title: { default: name, template: `%s | ${name}` },
   description: desc,
   applicationName: name,
-  openGraph: { type: 'website', siteName: name, title: name, description: desc, locale: 'en_IN' },
+  openGraph: { type: 'website', siteName: name, title: name, description: desc, locale: 'en_IN', images: defaultShare ? [defaultShare.src] : undefined },
   twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false }
