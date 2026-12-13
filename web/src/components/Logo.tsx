@@ -13,7 +13,9 @@ export default function Logo({ light = false, small = false }: { light?: boolean
   const img = imageFor(catalog.settings.LOGO_URL);
   if (img) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={img.src} srcSet={img.srcSet} alt={name} className="h-10 w-auto max-w-[180px] object-contain sm:h-12" />;
+    const el = <img src={img.src} srcSet={img.srcSet} sizes="160px" alt={name} className={`w-auto object-contain ${small ? 'h-10' : light ? 'h-16' : 'h-12 sm:h-14'}`} />;
+    // The logo's purple and green need a light background: on dark areas (footer) show it on a white card.
+    return light ? <span className="inline-flex rounded-xl bg-white p-2">{el}</span> : el;
   }
   const [first, ...rest] = name.split(' ');
   const main = name.replace(/\s*Homecare Products$/i, '') === name ? first : name.replace(/\s*Homecare Products$/i, '');
