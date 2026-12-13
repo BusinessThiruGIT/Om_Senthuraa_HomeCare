@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: name, title: name, description: desc, locale: 'en_IN', images: defaultShare ? [defaultShare.src] : undefined },
   twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true },
+  // Google Search Console ownership check for the workers.dev address (public token, not a secret).
+  verification: { google: 'hpvKD64zSDzP3unPwVYBxry5XkjAW0DDX5crTGRnCik' },
   formatDetection: { telephone: false }
 };
 
