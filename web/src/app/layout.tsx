@@ -8,7 +8,7 @@ import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import StoreChrome from '@/components/StoreChrome';
 import { buildCatalog, businessName, SITE_URL } from '@/lib/catalog';
-import { imageFor } from '@/lib/images';
+import { imageFor, logoFor } from '@/lib/images';
 import { preconnect } from 'react-dom';
 import { API_URL } from '@/lib/api';
 
@@ -39,7 +39,7 @@ export const viewport: Viewport = { themeColor: '#1f4d3a', width: 'device-width'
 
 function orgJsonLd() {
   const s = buildCatalog.settings;
-  const logo = imageFor(s.LOGO_URL);
+  const logo = logoFor(s.LOGO_URL);
   const data: Record<string, unknown> = { '@context': 'https://schema.org', '@type': 'Organization', name, url: SITE_URL || undefined };
   if (logo && SITE_URL) data.logo = logo.src.startsWith('http') ? logo.src : SITE_URL + logo.src;
   if (s.PHONE) data.telephone = s.PHONE;

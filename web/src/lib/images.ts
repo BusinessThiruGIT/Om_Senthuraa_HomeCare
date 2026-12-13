@@ -27,3 +27,11 @@ export function imageFor(ref: string | undefined): ImgSrc | null {
 }
 
 export const hasImage = (ref?: string) => !!imageFor(ref);
+
+/** The company logo shipped with the site (public/brand). Used unless a different LOGO_URL is set in admin Settings. */
+const BUNDLED_LOGO: ImgSrc = {
+  src: '/brand/logo-480.png',
+  srcSet: '/brand/logo-240.webp 240w, /brand/logo-480.webp 480w',
+  width: 480, height: 330
+};
+export const logoFor = (ref: string | undefined): ImgSrc => imageFor(ref) || BUNDLED_LOGO;

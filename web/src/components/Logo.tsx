@@ -1,5 +1,5 @@
 'use client';
-import { imageFor } from '@/lib/images';
+import { logoFor } from '@/lib/images';
 import { useCatalog } from './Providers';
 import { IconLeaf } from './Icons';
 
@@ -10,10 +10,10 @@ import { IconLeaf } from './Icons';
 export default function Logo({ light = false, small = false }: { light?: boolean; small?: boolean }) {
   const { catalog } = useCatalog();
   const name = catalog.settings.BUSINESS_NAME || 'Om Senthuraa Homecare Products';
-  const img = imageFor(catalog.settings.LOGO_URL);
+  const img = logoFor(catalog.settings.LOGO_URL);
   if (img) {
     // eslint-disable-next-line @next/next/no-img-element
-    const el = <img src={img.src} srcSet={img.srcSet} sizes="160px" alt={name} className={`w-auto object-contain ${small ? 'h-10' : light ? 'h-16' : 'h-12 sm:h-14'}`} />;
+    const el = <img src={img.src} srcSet={img.srcSet} sizes="200px" alt={name} className={`w-auto object-contain ${small ? 'h-10' : light ? 'h-16' : 'h-14 sm:h-16'}`} />;
     // The logo's purple and green need a light background: on dark areas (footer) show it on a white card.
     return light ? <span className="inline-flex rounded-xl bg-white p-2">{el}</span> : el;
   }
